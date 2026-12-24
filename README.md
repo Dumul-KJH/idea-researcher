@@ -31,7 +31,7 @@ The tool depends on the output formats of these CLIs. A CLI update can break it.
 ## Install and run
 
 ```bash
-git clone <repository-url> idea-researcher
+git clone https://github.com/Dumul-KJH/idea-researcher.git
 cd idea-researcher
 python3 -m idea_researcher            # web UI at http://127.0.0.1:8765
 ```
@@ -174,4 +174,6 @@ There are no vendored third-party libraries or Python dependencies. The provider
 
 ## License
 
-**Not yet chosen.** Until a `LICENSE` file is added, no permission to use, copy, modify or redistribute is granted.
+[MIT](LICENSE). Copyright (c) 2026 Dumul-KJH. It covers both Shallow and Deep research and everything else in this repository.
+
+The license covers this project only. It grants no rights to any provider's CLI, service or models: your use of them is governed by that provider's terms, including the points under [Provider terms](#provider-terms) that are not settled. Third-party web content quoted in your reports remains its owners'. The software comes with no warranty, and the [limits above](#limits-you-should-know) apply.

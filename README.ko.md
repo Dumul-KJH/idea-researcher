@@ -1,6 +1,6 @@
 # Idea Researcher
 
-English: [README.md](README.md). 화면과 보고서는 한국어만 지원합니다. 쓰기 전에 [공급자 약관](README.md#provider-terms)을 확인하세요.
+English: [README.md](README.md). 화면과 보고서는 한국어만 지원합니다. 쓰기 전에 아래 [공급자 이용 조건](#공급자-이용-조건)과 5절의 한계를 확인하세요.
 
 한국어로 아이디어를 적으면 뜻을 먼저 확인하고, 인터넷에 이미 있는 관련된 것을 찾아주는 개인용 조사 도구입니다.
 
@@ -251,11 +251,28 @@ python3 -m idea_researcher export /tmp/deep.json                                
 | `도구에 연결할 수 없습니다. 터미널에서 도구가 켜져 있는지 확인해 주세요.` | WSL 터미널에서 2절의 명령으로 도구를 켠 뒤 브라우저에서 새로고침하세요. |
 | `PDF 문서라 읽지 못함` | `command -v pdftotext`로 PDF 읽기 도구가 설치됐는지 확인하세요. 없으면 해당 PDF 본문은 읽을 수 없습니다. |
 
+## 공급자 이용 조건
+
+2026-12-24에 확인한 내용의 요약이며 법률 자문이 아닙니다. 약관은 바뀌므로 현재 원문을 읽으세요. 계정에 대한 책임은 사용자에게 있습니다.
+
+| 공급자 | 공식 원문의 내용 | 판단 |
+| --- | --- | --- |
+| Anthropic | [Claude Code 법적 안내](https://code.claude.com/docs/en/legal-and-compliance)는 사용자가 수정하지 않은 Claude Code에 자기 구독으로 로그인하는 것을 허용합니다. 같은 문서에서 제품·서비스 개발자는 API 키를 쓰라고 하며, 제3자가 사용자를 대신해 구독 자격으로 요청을 보낼 수 없다고 합니다. [소비자 약관](https://www.anthropic.com/legal/consumer-terms)은 명시적으로 허용하지 않은 자동 접근을 제한합니다. | **불분명** |
+| OpenAI | [이용약관](https://openai.com/policies/terms-of-use/)은 출력을 자동·프로그램 방식으로 추출하는 것을 예외 언급 없이 금지합니다. Codex [비대화형 실행](https://learn.chatgpt.com/docs/non-interactive-mode)은 문서화돼 있지만 자동화에는 API 키를 기본으로 권장합니다. | **불분명** |
+| Google | [Antigravity 추가 약관](https://antigravity.google/terms)은 수정하지 않은 CLI를 다른 도구에서 headless로 실행하는 것을 명시적으로 허용하고, 자격 증명을 꺼내 쓰거나 모델 프록시로 쓰는 것을 금지합니다. | 이 사용 방식은 **허용** |
+
+이 도구는 로그인 토큰을 읽거나 저장하거나 전달하지 않고, 설치된 CLI를 실행해 출력을 읽습니다. Anthropic, OpenAI, Google과 제휴하거나 승인받은 도구가 아닙니다.
+
+## 라이선스
+
+[MIT](LICENSE). Copyright (c) 2026 Dumul-KJH. Shallow와 Deep을 포함해 이 저장소 전체에 적용합니다.
+
+라이선스는 이 프로젝트에만 적용되며 공급자의 CLI, 서비스, 모델에 대한 권리를 주지 않습니다. 그 사용에는 위의 공급자 약관이 적용됩니다. 보고서에 인용된 웹 콘텐츠의 권리는 원저작자에게 있습니다. 어떤 보증도 하지 않으며 5절의 한계가 그대로 적용됩니다.
+
 ## 개발자 참고
 
 - Python 표준 라이브러리 앱은 `idea_researcher/`에 있습니다. AI 호출은 `ai.py` 한 곳에서만 합니다. 조사별 결과와 자료는 `data/<id>/research.json`과 `pages/`에 저장됩니다.
 - Markdown 변환은 `export.py`에 있습니다. 명령과 화면(`GET /api/researches/<id>/markdown`)이 같은 함수를 쓰고, 입력은 `cli.report`의 결과 형식입니다.
 - 가상 데이터로 만든 Markdown 예시는 [docs/example-export.md](docs/example-export.md)에 있습니다.
-- 라이선스는 아직 정하지 않았습니다.
 - 로그인 없이 시험하려면 `python3 -m unittest discover -s tests`를 실행합니다.
 - 대역과 저장 경로는 `IDEA_RESEARCHER_CLAUDE`, `IDEA_RESEARCHER_CODEX`, `IDEA_RESEARCHER_ANTIGRAVITY`, `IDEA_RESEARCHER_WEB`, `IDEA_RESEARCHER_DATA`로 지정합니다.
