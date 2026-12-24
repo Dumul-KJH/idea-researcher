@@ -929,7 +929,7 @@ def _round_keys(state, prefix):
     return sorted(keys, key=lambda k: [int(x) for x in k.split(":")[1:]])
 
 
-def _check_point(state, cache, point):
+def _check_point(state, cache, point, loose=False):
     """인용문이 저장된 본문에 실제로 있으면 근거 정보를, 없으면 None을 돌려준다."""
     pid = point["page"].strip()
     page = state["pages"].get(pid)
@@ -937,7 +937,8 @@ def _check_point(state, cache, point):
         return None
     if pid not in cache:
         cache[pid] = store.load_page(state["id"], pid)["text"]
-    if web.find_quote(point["quote"], cache[pid]) < 0:
+    quote, text = point["quote"], cache[pid]
+    if not (web.loose_quote(quote, text) if loose else web.find_quote(quote, text) >= 0):
         return None
     return {"page": pid, "url": page["url"], "title": page["title"], "quote": point["quote"].strip()}
 
@@ -946,12 +947,19 @@ def findings(state):
     """모든 회차에서 뽑은 대상과 사실. 인용문이 원문에 있는 것만 근거(F번호)가 된다."""
     items, facts, cache = [], [], {}
 
+    number = 0
+
     def keep(point, topic, name=""):
+        nonlocal number
+        # 번호는 예전 대조로 센다. 거절된 인용이 있어도 저장된 보고서의 F번호가 다른 근거를 가리키지 않는다.
+        if not _check_point(state, cache, point, loose=True):
+            return None
+        number += 1
         source = _check_point(state, cache, point)
-        if source:
-            facts.append({"id": f"F{len(facts) + 1}", "topic": topic, "name": name, "text": point["text"], "source": source})
-            return facts[-1]["id"]
-        return None
+        if not source:
+            return None
+        facts.append({"id": f"F{number}", "topic": topic, "name": name, "text": point["text"], "source": source})
+        return facts[-1]["id"]
     for key in _round_keys(state, "extract"):
         step = state["steps"][key]
         for item in step["items"]:

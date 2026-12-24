@@ -1,236 +1,177 @@
 # Idea Researcher
 
-한국어로 아이디어를 적으면 뜻을 먼저 확인하고, 인터넷에 이미 있는 관련된 것을 찾아주는 개인용 조사 도구입니다.
+A local tool that checks what already exists before you build something. It drives the official coding-agent CLI you already subscribe to (Claude Code, Codex, or Antigravity) — no API key.
 
-- **shallow (오픈소스 탐색)**: 만들려는 기능을 대신할 오픈소스(소스가 공개되고 사용 조건이 명시된 프로그램과 라이브러리)를 찾고, 그것을 쓰는 편이 직접 개발보다 토큰을 아끼는지 판단합니다. 유료 전용이거나 소스가 공개되지 않은 서비스는 넣지 않습니다.
-- **deep (레벨 1~5)**: 사업 아이디어의 초기 조사 보고서를 만듭니다. 레벨이 높을수록 더 넓고 깊게 찾습니다.
+- **Shallow (open-source discovery):** finds open-source projects that could replace a feature, checks their licence text, and recommends *use as is*, *use partly*, or *build*, with rough token estimates.
+- **Deep (levels 1–5):** a first-pass research report on a business idea, with quoted sources.
 
-화면에서 쓸 수도 있고, 다른 프로그램이 화면 없이 명령 한 줄로 조사를 맡길 수도 있습니다(7절).
+> [!IMPORTANT]
+> - **The interface, CLI messages and reports are Korean only.** Prompts ask the model to write Korean, even if you type your idea in English. Quotes stay in their original language.
+> - **Check your provider's terms before using it.** Whether a third-party tool may drive a subscription CLI is not clearly settled for every provider. See [Provider terms](#provider-terms).
+> - **The billing guard and quote check have limits.** See [Limits](#limits-you-should-know).
 
-## 1. 준비하기
+한국어 안내서: [README.ko.md](README.ko.md)
 
-Windows에서 **ADS-Dev WSL 터미널**을 여세요. 아래 명령은 모두 그 터미널에 입력하세요. 화면은 Windows 브라우저에서 봅니다. 아래의 `~/idea-researcher`는 이 저장소를 받은 폴더이니, 다른 곳에 받았으면 그 경로로 바꾸세요.
+## Requirements
 
-- `python3 --version`을 실행하세요. Python 3.10 이상이면 됩니다. 추가 Python 패키지는 필요 없습니다.
-- 인터넷에 연결하고 사용할 구독과 공식 명령줄 도구(CLI) **하나**를 준비하세요. 세 가지가 다 있을 필요는 없습니다. 아래 표에서 사용할 행만 따라 하세요. 설치 확인 명령이 실행되지 않으면 공급자의 공식 Linux 설치 안내에 따라 ADS-Dev에 설치하세요.
-- 처음 로그인할 때는 아래 로그인 명령을 실행하고 브라우저에서 가입한 구독 계정을 선택하세요. API 키를 입력하지 마세요. 이미 로그인했다면 상태 확인 명령과 앱의 **새로고침**으로 확인할 수 있습니다.
+- Linux, or Windows with WSL. Developed and tested on WSL2 with Python 3.12. The code targets Python 3.10+, but older versions were not tested. macOS and native Windows are not supported.
+- No Python packages. Standard library only.
+- One of these CLIs, installed from its vendor and logged in with your own account (one is enough):
 
-| 공급자 | 설치 확인 | 구독 로그인 | 로그인 상태 확인 |
+| Provider | Accepted accounts | Log in | Version on the development machine |
 | --- | --- | --- | --- |
-| Claude Code | `claude --version` | `claude auth login` | `claude auth status` |
-| Codex | `codex --version` | `codex login`으로 ChatGPT 계정 선택 | `codex login status` |
-| Antigravity | `agy --settings '{"useG1Credits": false}' --version` | `agy --settings '{"useG1Credits": false}' login` | `agy --settings '{"useG1Credits": false}' login --status` |
+| Claude Code | Pro, Max | `claude auth login` | 2.1.358 |
+| Codex | ChatGPT Plus, Pro, Go, Pro Lite | `codex login` (choose the ChatGPT account) | 0.177.4 |
+| Antigravity | An account with Antigravity access (the plan is not checked) | `agy --settings '{"useG1Credits": false}' login` | 1.6.3 |
 
-Antigravity의 모델 목록은 `agy --settings '{"useG1Credits": false}' models`로, 구독 사용량은 `agy --settings '{"useG1Credits": false}' usage --json`으로 확인할 수도 있습니다. CLI를 새로 설치하고 처음 로그인하는 과정은 확인하지 못함.
+- Optional: `pdftotext` (Poppler) to read PDF sources.
 
-## 2. 켜고 화면 열기
+The tool depends on the output formats of these CLIs. A CLI update can break it.
 
-새로 연 **ADS-Dev WSL 터미널**에서 아래 두 줄을 차례로 실행하세요.
+## Install and run
 
 ```bash
-cd ~/idea-researcher
-python3 -m idea_researcher
+git clone <repository-url> idea-researcher
+cd idea-researcher
+python3 -m idea_researcher            # web UI at http://127.0.0.1:8765
 ```
 
-터미널에 `Idea Researcher가 켜졌습니다: http://127.0.0.1:8765`가 나오면 Windows의 Chrome이나 Edge 주소창에 `http://127.0.0.1:8765`를 입력하세요. 왼쪽에 **새 조사**와 **지난 조사**, 오른쪽에 **이미 있는지 먼저 찾아봅니다**가 보입니다. 사용하는 동안 WSL 터미널을 열어 두세요.
+Options: `--port 8766`, `--no-browser`.
 
-Windows 브라우저에서 직접 접속하는 과정과 자동 열기는 확인하지 못함. ADS-Dev에서 시작하고 같은 주소를 Chromium에서 여는 과정은 확인했습니다. 그때 Claude Code는 `설치됨 · 구독 로그인 완료 · 사용 가능`으로 보였습니다. 조사 자체(shallow, deep, 멈추기, 이어서 하기, 레벨 올리기, 명령 한 줄 실행)는 기록된 답을 재생하는 대역으로 끝까지 확인했습니다. 실제 구독으로 한 번에 끝까지 걸리는 시간은 확인하지 못함.
+In the UI: enter an idea, pick **shallow** or **deep**, press **의도 파악하기** (understand intent), correct the purpose / find / exclude fields, then start. **지난 조사** lists past runs, and **Markdown 내보내기** downloads a report.
 
-## 3. 공급자, 모델, 추론 강도 고르기
+## Command line
 
-1. **새 조사** 아래쪽에서 **공급자**를 고르세요. 상태 줄에 `설치됨 · 구독 로그인 완료 · 사용 가능`이 보이면 쓸 수 있습니다. **미설치**, **로그인 필요**, **확인 실패**, **사용 불가**, **한도 소진**이 보이면 바로 아래의 안내나 8절을 따르세요. 한 공급자에 문제가 있어도 다른 공급자는 그대로 쓸 수 있습니다. **새로고침**을 누르면 입력한 아이디어를 그대로 둔 채 상태와 모델 목록을 다시 확인합니다.
-2. 공급자를 고르면 **모델**에 **단계별 자동**이 먼저 선택되어 있고 **추론 강도**에도 **단계별 자동**이 표시됩니다. 같은 구독 안에서 가벼운 단계에는 가벼운 모델을, deep의 계획·검토·핵심 비교·보고서 작성에는 강한 모델을 씁니다. 어느 단계에 어떤 모델과 강도를 쓰는지 선택 칸 아래 목록에 나옵니다.
+```bash
+# Run to completion without the UI (spends your subscription allowance)
+python3 -m idea_researcher run --mode shallow --idea "Alert me when my website goes down" --out shallow.json
+python3 -m idea_researcher run --mode deep --level 1 --provider codex --idea-file idea.txt --out deep.json
 
-| 공급자 | 단계별 자동의 가벼운 단계 (의도 파악, 답변 반영, 오픈소스 검색, 후보 비교와 추천, 추천 수정, 검색, 자료 읽기, 출처 재확인) | 강한 단계 (조사 계획, 회차 검토, 핵심 비교, 보고서 작성) |
+# Continue a stopped run
+python3 -m idea_researcher run --resume <id>
+
+# Convert a saved run to Markdown (no AI call, no login, no network)
+python3 -m idea_researcher export <id> --out report.md
+python3 -m idea_researcher export deep.json
+```
+
+| `run` option | Meaning |
+| --- | --- |
+| `--idea` / `--idea-file` | The idea (file must be UTF-8) |
+| `--mode shallow\|deep` | Research type |
+| `--level 1-5` | Deep level (default 3) |
+| `--provider claude\|codex\|antigravity` | Default `claude` |
+| `--model`, `--effort` | Default `auto` picks a lighter or stronger model per step |
+| `--intent` | Skip the intent step: `{"purpose": "...", "find": [...], "exclude": [...]}` or a path to that JSON |
+| `--budget` | Token ceiling for deep runs |
+| `--resume ID`, `--out` | Continue a run; result file path |
+
+`run` prints one JSON line (`id`, `status`, `reason`, `out`, `tokens`) and exits with:
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Done |
+| 1 | Other error |
+| 2 | Blocked before any research request (login, billing check, limit already reached, bad input) |
+| 3 | Subscription limit reached during the run |
+| 4 | Token ceiling reached |
+| 5 | Interrupted |
+
+The result file uses `"format": "idea-researcher-result/1"`. `export` exits 0 on success and 2 if the input cannot be read.
+
+### Deep levels
+
+| Level | Directions | Max rounds | Estimated tokens (Claude Code) | Default ceiling |
+| --- | --- | --- | --- | --- |
+| 1 | ~3 | 1 | 300k–900k | 1.5M |
+| 2 | ~5 | 2 | 600k–1.8M | 3M |
+| 3 | ~7 | 3 | 1M–3M | 4.5M |
+| 4 | ~10 | 4 | 1.8M–4.5M | 6.5M |
+| 5 | 6–12 | 5 | 3M–6.5M | 8M |
+
+These are estimates, not guarantees. Codex and Antigravity count all cache reads, so their numbers can be higher.
+
+## Example output
+
+[docs/example-export.md](docs/example-export.md) is a shallow report exported by the real code path from **entirely synthetic data**: the products, pages, quotes and token counts are invented and no model was called.
+
+| Heading in the file | Meaning |
+| --- | --- |
+| 조사 목적 | Original idea, purpose, what to find and exclude |
+| 조사 상태 | Done or stopped, and how complete |
+| 핵심 발견 | Recommendation, candidates, token estimates |
+| 불확실성과 한계 | Count of facts / guesses / unverified, and what was not covered |
+| 근거와 출처 | Sources (`S1`) and quotes (`S1.1`) referenced by the text |
+| 자원 사용량 | Provider, models, tokens, calls |
+
+Claims marked `(추측)` are guesses, `(확인 못 함)` unverified, `(할 일)` suggested actions.
+
+## Limits you should know
+
+### Billing guard
+
+Before every AI call the tool asks the CLI for the account state and refuses to continue unless it passes:
+
+- **Claude Code:** personal Pro/Max login, extra usage explicitly off, no spend limit, auto-reload or promotional credits.
+- **Codex:** personal ChatGPT login with credits explicitly absent (not unlimited, balance 0).
+- **Antigravity:** always run with `useG1Credits: false`; refused if the CLI reports credits or an API key in use.
+
+API keys and endpoint overrides are not passed to the CLI process.
+
+This is a client-side check, **not a billing guarantee**:
+
+- It relies on what each CLI reports, in formats that are not a documented contract. It cannot see server-side billing.
+- The Antigravity check only rejects credits the CLI reports. A missing field passes.
+- Settings can change between the check and the call. Overage during a call is detected for Claude Code only (the call is then stopped, but usage up to that point may already count). Codex gives no in-call signal.
+- The token ceiling for deep runs is based on estimates and reported usage. A long call can exceed it.
+
+Turn off extra usage and paid credits in your provider account. That is the control that actually protects you.
+
+### Quote verification
+
+A claim is shown as a fact only if its quoted string is found in the text of a page the tool opened itself. That proves less than it sounds:
+
+- The quote must appear as one unbroken passage; quotes shortened with `...` are rejected. Case, spacing and most punctuation are ignored, and four letters or digits are enough.
+- Decimal points, minus signs, ranges, `%` and currency symbols are compared, and a quote cannot take only part of a number ("15" does not match "1.5" or "150").
+- **A quote can still be cut so that it loses meaning**: leaving out a preceding "not", or a following unit or magnitude ("15" from "15 million"), is not detected.
+- **A matching quote does not mean it supports the sentence.** Shallow runs never check that. Deep runs ask a model to re-read the text around up to three quotes per claim, only for the core list and report sections; the model can be wrong, its rewritten sentences are not re-checked, and a stopped run may skip this step.
+- The headline, verdict, recommendations, target descriptions and token estimates are not quote-checked.
+- The page itself may be wrong, outdated or marketing copy. Bot-protection pages have been captured as quoted text.
+- Licence detection is not legal review. Read the licence yourself before using a project.
+
+Verify anything you act on against the linked source.
+
+## Privacy and security
+
+- Your idea, the confirmed intent and excerpts of fetched pages are sent to the provider you choose, under that provider's data policy. Its search tool runs the queries.
+- Pages are fetched from your machine, so sites see your IP address. GitHub repositories are read through the public API. **robots.txt is not consulted.**
+- Runs and the full text of opened pages are stored unencrypted in `data/` (change with `IDEA_RESEARCHER_DATA`). Nothing is uploaded by the tool itself.
+- The web server listens on `127.0.0.1` only and checks the `Host` and `Origin` headers. **It has no authentication**: any local user or process can use it. `IDEA_RESEARCHER_ALLOWED_HOST` allows one extra host name for a reverse proxy; anyone who can reach that proxy can use the tool and read your research. Do not expose it publicly.
+- Outbound page requests are limited to public IP addresses, and the connection is made to the address that was checked, which blocks DNS rebinding. **With `http_proxy`/`https_proxy` set, the proxy resolves names and this protection does not apply.**
+- Web pages are untrusted input to the model (prompt injection). Claude Code runs with no tools except web search. Codex runs in its read-only sandbox, which can still read local files. Antigravity tool use is limited by the prompt and its `--sandbox` flag, not by an allow-list.
+
+## Provider terms
+
+Checked on 2026-12-24. This is a summary, not legal advice. Terms change; read the current text. You are responsible for your account.
+
+| Provider | What the official text says | Status |
 | --- | --- | --- |
-| Claude Code (**기존 Claude 방식 (단계별 자동)**, 처음 선택값) | Sonnet: 검색·자료 읽기·오픈소스 검색은 낮음, 나머지는 보통 | Opus 보통 |
-| Codex | `gpt-6.2-sol`: 검색·자료 읽기·오픈소스 검색은 낮음, 나머지는 보통 | `gpt-6.3-astra` 보통 |
-| Antigravity | `gemini-4-carbon`: 검색·자료 읽기·오픈소스 검색은 낮음, 나머지는 보통 | `gemini-4-neon` 보통 |
+| Anthropic | The [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) allows an end user to sign in to the unmodified Claude Code binary with their own subscription. It also says developers of products or services should use API keys, and that third parties may not route requests through subscription credentials on behalf of users. The [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access unless explicitly permitted. | **Unclear** |
+| OpenAI | The [Terms of Use](https://openai.com/policies/terms-of-use/) prohibit automatically or programmatically extracting output, with no stated exception. Codex [non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) is documented, but API keys are the recommended default for automation. | **Unclear** |
+| Google | The [Antigravity Additional Terms](https://antigravity.google/terms) expressly permit running the unmodified CLI in headless mode from other tools, and forbid extracting its credentials or using it as a raw model proxy. | **Permitted** for this usage |
 
-3. 단계별 자동에 필요한 모델 중 하나라도 쓸 수 없으면 목록 아래에 `시작할 수 없습니다: …`가 보이고 **의도 파악하기**가 눌리지 않습니다. 다른 모델로 몰래 바꿔 쓰지 않습니다. 한도가 풀리기를 기다리거나 모델을 직접 고르세요.
-4. 모델을 직접 고르면 그 모델과 **추론 강도**를 조사 한 건의 모든 단계에 씁니다. 선택한 모델에서 쓸 수 있는 강도만 나오며, 강도가 고정된 모델에는 **조절 불가**가 표시됩니다. 목록 아래에 **사용할 수 없는 모델과 이유**가 보이면 펼쳐 보세요.
-5. 고른 설정은 조사에 저장되고 진행 화면과 결과 화면 맨 위에 보입니다. 진행 중인 조사의 공급자나 모델은 바꿀 수 없습니다. 바꾸려면 **새 조사**를 여세요.
+This tool never reads, stores or forwards login tokens; it starts the CLI you installed and reads its output. It is not affiliated with or endorsed by Anthropic, OpenAI or Google. Product names belong to their owners.
 
-## 4. 조사하기
-
-1. **아이디어**에 원하는 기능이나 사업을 한국어로 적으세요.
-2. **조사 방식**에서 **shallow · 오픈소스 탐색** 또는 **deep · 레벨 1~5**를 고르세요.
-3. deep을 고르면 **deep 레벨** 표가 나옵니다. 레벨마다 찾아볼 방향 수, 최대 회차, 방향마다 검색 수, 예상 사용량, 기본 상한을 보고 고르세요. 처음에는 **레벨 3**이 선택되어 있습니다.
-
-| 레벨 | 찾아볼 방향 | 최대 회차 | 방향마다 검색 | 예상 사용량 (Claude Code 기준) | 기본 상한 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 약 3개 | 1 | 2~3번 | 30만~90만 토큰 | 150만 |
-| 2 | 약 5개 | 2 | 3~4번 | 60만~180만 토큰 | 300만 |
-| 3 (기본) | 약 7개 | 3 | 3~5번 | 100만~300만 토큰 | 450만 |
-| 4 | 약 10개 | 4 | 4~6번 | 180만~450만 토큰 | 650만 |
-| 5 (예전 deep과 같음) | 6~12개 | 5 | 4~6번 | 300만~650만 토큰 | 800만 |
-
-   회차마다 검토하면서 빠진 것을 찾을 새 방향을 정하고, 새 핵심 대상이 더 나오지 않으면 레벨의 최대 회차 전에 마칩니다. 레벨을 고르면 **사용량 상한 (토큰)**이 그 레벨의 기본 상한으로 바뀝니다. 필요하면 직접 고치세요(10만~1억). Codex와 Antigravity는 캐시 읽기를 모두 세므로 같은 조사도 숫자가 더 크게 나올 수 있습니다.
-4. **의도 파악하기**를 누르세요. **이렇게 이해했습니다**가 뜨면 **진짜 목적**, **찾아야 할 것**, **제외할 것**을 확인하고 고치세요. 한 줄에 하나씩 적습니다. deep에서는 같은 기술이나 같은 사용자층을 다루지만 목적이 다른 인접 분야(예: 범용 음성 비서, 같은 사람들을 돕지만 다른 문제를 푸는 제품)가 **제외할 것**에 제안됩니다. 맞지 않으면 지우고, 빠졌으면 적으세요. **먼저 확인하고 싶은 것이 있습니다**가 보이면 질문이 최대 3개 나옵니다. 보기를 고르거나 직접 적고 **답을 반영해 의도 다시 정리하기**를 누르거나, **답하지 않고 이대로 조사하기**를 누르세요.
-5. **shallow 조사 시작하기** 또는 **deep 조사 시작하기**를 누르세요. **조사하고 있습니다**에서 레벨, 사용량, **지금까지 한 일**을 볼 수 있습니다. 브라우저 탭만 닫아도 WSL에서 도구가 켜져 있으면 조사는 계속됩니다.
-
-한 조사 안에서는 이미 실행한 검색어(띄어쓰기와 대소문자만 다른 것 포함)와 이미 찾아본 방향과 같은 방향은 다시 검색하지 않고, 한 번 연 페이지는 다시 열지 않습니다. 건너뛴 수는 결과 화면에 나옵니다.
-
-### shallow 결과 읽기
-
-- **대체 판단**의 **추천**에서 **그대로 사용**, **일부 활용**, **직접 개발** 중 하나와 이유를 읽으세요. 추천은 찾은 오픈소스를 기준으로 합니다.
-- **대신 쓸 수 있는 후보 (오픈소스)**에서 후보마다 **충족하는 부분**, **부족한 부분**, **저장소**(링크), **사용 조건**(라이선스), **관리 상태**(마지막 코드 변경이나 릴리스)를 비교하세요. GitHub 저장소는 공개 정보에서 라이선스와 마지막 변경일을 직접 읽어 옵니다. 맞는 오픈소스가 없으면 **적합한 오픈소스가 없습니다**와 이유가 표시됩니다. 소스가 비공개이거나 유료 전용이라 뺀 후보가 있으면 그 수가 아래에 적힙니다.
-- **예상 토큰 비교**의 **직접 개발**과 **대체**는 Claude Code로 개발할 때의 예상 범위입니다. 대체 쪽에는 익히기, 연결, 수정, 시험에 드는 양이 들어 있습니다. **무엇을 더한 값인지 보기**를 펼치면 항목별 값을, 아래 문단에서 추정 근거를 볼 수 있습니다. **이번 조사**는 이 조사에 실제로 쓴 양이며 예상값과 구분됩니다.
-- **요약 복사**를 누르면 `요약을 복사했습니다.`가 표시됩니다. 붙여넣으면 활용할 것, 적용 방법, 새로 만들 것, 주의점을 볼 수 있습니다.
-
-### deep 결과 읽기
-
-- **초기 조사 보고서** 맨 위 줄에 레벨이 보입니다. **결론**에서 **이미 있는 것**과 **아직 없는 것**을 먼저 보세요. **핵심 목록**에는 진짜 목적이 같거나 내가 이것으로 대신할 수 있는 대상만 있고, 대상별로 내 의도와 **맞는 점**, **다른 점**이 있습니다.
-- 아래로 내려가면 **경쟁자와 대체재**, **수요의 근거**, **가격과 수익 방식**, **실패 사례**, **규제와 위험**, **남은 빈틈과 기회**, **다음에 확인할 것**이 있습니다. 해당하지 않는 항목은 **생략** 옆에 이유가 있습니다.
-- 출처가 붙은 사실 문장은 원문을 열어 확인한 내용입니다. 출처 이름에 마우스를 올리면 인용문이 보이고, 누르면 원문이 새 탭에서 열립니다. **추측**은 자료를 바탕으로 한 판단, **확인 못 함**은 근거를 찾지 못한 내용입니다.
-- **어디까지 찾아봤나**에서 회차별 새 핵심 대상 수와 끝난 이유를 보세요. 끝난 이유는 `새로운 핵심 대상이 나오지 않아 조사를 마쳤습니다`, `추가로 찾아볼 새 방향이 없어`, `레벨 N의 최대 회차(…)까지 찾아보고 레벨 한도 때문에 멈췄습니다 … 더 높은 레벨로 올려 이어서 하면 더 찾을 수 있습니다` 중 하나입니다. **찾아본 방향**, **확인하지 못한 영역**(유료, 로그인 필요 등), **열지 못한 자료**, **이미 찾아본 것과 겹쳐 건너뛴 방향**, **직접 열어 확인한 자료**를 펼칠 수 있습니다.
-- **그 밖에 찾은 것**에는 목적이 일부 겹치는 대상이 있습니다. **의도와 달라 뺀 것**을 펼치면 같은 기술이나 같은 사용자층만 겹치고 목적이 다르거나 **제외할 것**에 해당해 목록에서 뺀 대상의 이름과 한 줄 이유를 볼 수 있습니다.
-
-### 결과를 Markdown으로 받기
-
-끝났거나 멈춘 조사의 결과 화면 위쪽에서 **Markdown 내보내기**를 누르면 `idea-research-<id>.md` 파일을 내려받습니다. 다른 LLM이나 ADS에 그대로 붙여 넣거나 파일로 넘길 수 있습니다. 담기는 내용은 7절의 **Markdown으로 내보내기**를 보세요. 이 링크가 보이지 않으면 켜져 있는 도구가 업데이트 전의 것입니다. 조사가 진행 중이 아닐 때 `Ctrl+C`로 끄고 2절의 명령으로 다시 켠 뒤 브라우저를 새로고침하세요.
-
-### 더 깊게 이어가기 (레벨 올리기)
-
-끝났거나 멈춘 deep 결과 아래에 **더 깊게 이어가기**가 있습니다(레벨 5 제외). 더 높은 레벨과 **사용량 상한 (토큰, 지금까지 쓴 양 포함)**을 고르고 **레벨 올려 이어서 조사하기**를 누르세요. 이미 한 검색과 열어 본 자료, 끝난 단계는 다시 하지 않고 회차를 더 이어 찾습니다. 사용량은 앞의 것에 더해지고, 보고서는 새로 찾은 것까지 반영해 다시 만듭니다. 결과 위쪽에 `레벨 2에서 더 깊게 이어감`처럼 기록이 남습니다. 더 찾아볼 방향이 남지 않아 끝난 조사도 레벨을 올릴 수 있습니다. 이때는 마지막 검토를 높은 레벨의 범위로 한 번 더 해서(단계별 사용량의 `레벨 올려 다음 방향 다시 정하기`) 새 방향이 나오면 회차를 이어 찾고 보고서를 다시 만들며, 새 방향이 없으면 그 호출 한 번으로 끝나고 보고서는 그대로 둡니다. 레벨 한도에 닿았을 때 검토가 낸 방향이 모두 이미 찾아본 것과 겹치면 끝난 이유는 `추가로 찾아볼 새 방향이 없어`로 나옵니다.
-
-### 단계별 사용량 보기
-
-결과 화면 아래 **이번 조사에 쓴 양**에서 전체 토큰, 검색 횟수, **중복이라 건너뛴 검색** 수, 직접 열어 확인한 자료 수를 봅니다. **단계별 사용량** 표에는 단계, 사용한 모델과 추론 강도, 호출 수, 토큰, 집계(`실제 집계` 또는 `실제 … + 추정 …`)가 있고 **합계**는 전체 사용량과 같습니다. 중단 등으로 CLI가 사용량을 알려주지 않은 호출은 추정으로 따로 표시됩니다. 이 기능이 생기기 전에 한 조사는 `단계별 사용량 기록이 없습니다.`가 나오고, 업데이트 뒤 이어서 한 조사는 `업데이트 전(단계별 기록 없음)` 줄에 그 전의 양이 묶여 나옵니다. 토큰 수치는 구독의 남은 양이나 결제 금액과 집계 기준이 다릅니다.
-
-### 예시 한 건 끝까지 해 보기
-
-1. **새 조사**에서 **아이디어**에 `서버가 죽으면 바로 알려 주는 모니터링 기능`을 적으세요. **shallow · 오픈소스 탐색**, **Claude Code**, **기존 Claude 방식 (단계별 자동)**을 선택하고 **의도 파악하기**를 누르세요.
-2. 의도를 확인하고 **shallow 조사 시작하기**를 누르세요. **대체 판단**이 뜨면 **추천**, **대신 쓸 수 있는 후보 (오픈소스)**, **예상 토큰 비교**, **단계별 사용량**을 보세요.
-3. **새 조사**에서 사업 아이디어를 적고 **deep · 레벨 1~5**와 **레벨 1**을 고르세요. 결과의 **어디까지 찾아봤나**에 레벨 한도 안내가 나오면 **더 깊게 이어가기**에서 **레벨 2**를 골라 이어서 해 보세요.
-
-화면 안내 기준으로 shallow는 몇 분, deep은 레벨에 따라 몇 분에서 수십 분을 잡으세요. 실제 구독으로 걸리는 시간은 확인하지 못함.
-
-## 5. 사용량과 추가 결제 방지
-
-**의도 파악하기**부터 선택한 구독 한 곳의 사용 한도가 차감됩니다. 조사 한 건에는 고른 구독 하나만 쓰고, 단계별 자동도 같은 구독 안의 모델만 씁니다. 추가 결제가 차단됐는지 확인할 수 있을 때만 조사합니다. API 키, 초과 결제, 추가 크레딧으로는 요청을 보내지 않습니다.
-
-- Claude Code: 개인 구독으로 로그인하고 초과 사용(extra usage)을 끄세요.
-- Codex: 개인 ChatGPT 구독으로 로그인하세요. 유료 크레딧 잔액이 있으면 시작할 수 없습니다.
-- Antigravity: 항상 `--settings '{"useG1Credits": false}'`로 실행해 AI 크레딧을 쓰지 않습니다.
-
-deep의 **사용량 상한**에 닿거나 구독 한도에 닿으면 그때까지의 결과를 저장하고 멈춥니다. 사용량을 알 수 없어 상한을 지킬 수 없으면 진행하지 않습니다. 한 번의 호출이 예상보다 길면 집계된 사용량이 상한을 조금 넘을 수 있습니다.
-
-## 6. 결과 다시 열기, 멈추기, 이어서 하기, 백업
-
-조사 결과, 진행 내용과 열어 본 자료는 도구 폴더 안의 `data/`에 자동 저장됩니다. 앱을 켠 뒤 왼쪽 **지난 조사**에서 원하는 아이디어를 누르세요(deep은 `deep · 레벨 3`처럼 표시). 업데이트 전에 저장한 조사도 같은 목록에서 결과와 출처, 사용량, 상한 그대로 열립니다. 예전 deep 조사는 **레벨 5**로 표시되고, 예전 shallow 조사는 저장된 후보(유료 서비스 포함)를 그대로 보여 줍니다. 예전 형식 자료로 확인했고 소유자의 실제 자료는 확인하지 못함.
-
-- 일시 중단하려면 진행 화면에서 **멈추기**를 누르세요. **조사가 멈췄습니다**에서 이유와 **덜 끝난 부분**을 볼 수 있습니다. 구독 한도나 deep 상한에 닿아도 같은 화면에 그때까지의 결과가 남습니다.
-- **지난 조사**에서 멈춘 조사를 열고 **이어서 조사하기**를 누르세요. 저장된 설정(공급자, 모델, 추론 강도, 레벨)을 유지하고 끝난 단계를 건너뜁니다. 설정이 저장되지 않은 예전 조사는 **기존 Claude 방식**으로 이어집니다.
-- 도구를 끄려면 WSL 터미널에서 `Ctrl+C`를 누르세요. 조사 중에 꺼도 다시 켜면 멈춘 조사로 남아 이어서 할 수 있습니다.
-- 다른 포트가 필요하면 `python3 -m idea_researcher --port 8766`으로 실행하고 `http://127.0.0.1:8766`을 여세요. 브라우저 자동 열기를 생략하려면 `--no-browser`를 붙이세요. 저장 위치를 바꿀 때는 `IDEA_RESEARCHER_DATA=/원하는/폴더 python3 -m idea_researcher`로 실행하세요.
-
-백업하려면 `Ctrl+C`로 도구를 끈 뒤 아래 명령을 실행하세요.
+## Development
 
 ```bash
-cp -a ~/idea-researcher/data "$HOME/idea-researcher-backup-$(date +%Y%m%d-%H%M%S)"
+python3 -m unittest discover -s tests     # offline, uses stand-in CLIs, no login
 ```
 
-## 7. 다른 프로그램에서 부르기 (명령 한 줄)
+AI calls are made only in `idea_researcher/ai.py`; page fetching in `web.py`; the research steps in `pipeline.py`; Markdown export in `export.py`. Test hooks `IDEA_RESEARCHER_CLAUDE`, `IDEA_RESEARCHER_CODEX`, `IDEA_RESEARCHER_ANTIGRAVITY` and `IDEA_RESEARCHER_WEB` replace the CLI or the web, so do not set them in normal use.
 
-화면을 띄우지 않고 질문 단계 없이 끝까지 조사합니다. 화면과 같은 구독 규칙과 상한을 따르고, 결과는 같은 `data/` 폴더에 저장되어 화면의 **지난 조사**에서도 열고 이어서 할 수 있습니다.
+There are no vendored third-party libraries or Python dependencies. The provider CLIs and `pdftotext` are not distributed with this project. Much of the code was written by AI coding agents under human direction.
 
-```bash
-cd ~/idea-researcher
-python3 -m idea_researcher run --mode shallow --idea "서버가 죽으면 바로 알려 주는 모니터링 기능" --out /tmp/shallow.json
-python3 -m idea_researcher run --mode deep --level 1 --provider codex --idea-file idea.txt --out /tmp/deep.json
-```
+## License
 
-| 옵션 | 뜻 |
-| --- | --- |
-| `--idea` 또는 `--idea-file` | 아이디어 글 (파일은 UTF-8) |
-| `--mode shallow\|deep` | 조사 방식 |
-| `--level 1~5` | deep 레벨 (기본 3) |
-| `--provider claude\|codex\|antigravity` | 공급자 (기본 claude) |
-| `--model`, `--effort` | 모델 id와 추론 강도. 기본 `auto`는 단계별 자동(Claude는 기존 Claude 방식) |
-| `--intent` | 의도를 직접 넘길 때: `'{"purpose": "...", "find": ["..."], "exclude": ["..."]}'` 또는 그 JSON 파일 경로. 넘기면 의도 파악 단계를 하지 않습니다. 없으면 AI가 파악한 의도로 질문 없이 진행합니다 |
-| `--budget` | deep 사용량 상한 (기본: 레벨별 기본 상한) |
-| `--resume ID` | 멈춘 조사를 같은 설정으로 이어서 합니다. `--level`을 함께 주면 그 레벨로 올려 이어갑니다 |
-| `--out` | 결과 파일 경로 (기본 `data/<id>/result.json`) |
-
-끝나면 표준 출력에 `{"id": …, "status": …, "reason": …, "out": …, "tokens": …}` 한 줄이 나옵니다. 종료 코드는 다음과 같습니다.
-
-| 종료 코드 | 결과 파일의 `status` / `stop.reason` | 뜻 |
-| --- | --- | --- |
-| 0 | `done` / 없음 | 끝까지 완료 |
-| 2 | `stopped` / `blocked` | 시작 전에 막힘 (구독 확인 실패, 시작 전부터 구독 한도 소진, 모델 사용 불가, 잘못된 옵션이나 읽을 수 없는 `--idea-file` 등 잘못된 입력). 조사 요청은 나가지 않았고 `id`는 `null`, 이유는 `stop.message` |
-| 3 | `stopped` / `limit` | 구독 사용 한도에 닿아 멈춤 (`stop.resets_at`에 해제 시각이 있을 수 있음) |
-| 4 | `stopped` / `budget` | deep 사용량 상한에 닿아 멈춤 |
-| 5 | `stopped` / `user` 또는 `shutdown` | Ctrl+C 등으로 중단 |
-| 1 | `stopped` / `error` | 그 밖의 오류 (`stop.message` 참고) |
-
-결과 파일(JSON, `format: "idea-researcher-result/1"`)의 주요 항목:
-
-| 항목 | 내용 |
-| --- | --- |
-| `id`, `idea`, `mode`, `level`, `settings` | 조사 id, 아이디어, 방식, deep 레벨(shallow는 `null`), `{provider, model, effort}` |
-| `status`, `stop`, `remaining` | `done` 또는 `stopped`, 멈춘 이유 `{reason, message, resets_at}`, 덜 끝난 부분 목록 |
-| `intent` | 조사에 쓴 의도 `{purpose, find, exclude}` |
-| `summary` | shallow는 복사용 요약 글, deep은 결론 한두 문장 |
-| `result` | 화면과 같은 결과. shallow: `verdict`(`use_as_is`/`use_partly`/`build`), `candidates`(각 `name`, `url`=저장소, `fit`, `meets`, `lacks`, `license`, `maintenance`), `build`/`adopt`의 `range`와 `items`, `estimate_basis`, `no_fit`. deep: `headline`, `exists`, `missing`, `core`, `sections`, `others`, `dropped`, `directions`, `not_covered`, `search_end`. 주장마다 `kind`(`fact`/`guess`/`unverified`/`action`)와 `sources`(`url`, `title`, `quote`) |
-| `sources` | 직접 열어 확인한 자료 `{url, title}` 목록 |
-| `usage` | `tokens`(전체), `budget`, `detail`(입력·출력·캐시·추정), `calls`, `searches`, `skipped_searches`, `stages`(단계별: `label`, `model`, `effort`, `calls`, `tokens`, `measured`, `estimated`) |
-
-같은 조사를 화면과 명령에서 동시에 진행할 수는 없습니다. 한쪽이 진행 중이면 다른 쪽은 `이미 조사하고 있습니다` 또는 `다른 곳(화면이나 다른 명령)에서 진행 중입니다`로 막힙니다.
-
-### Markdown으로 내보내기 (다른 LLM·ADS가 읽을 때)
-
-저장된 조사를 Markdown 한 문서로 바꿉니다. **AI를 부르지 않아** 구독 사용량이 들지 않고 로그인이나 인터넷이 없어도 됩니다. 저장된 JSON 원자료와 열어 본 자료는 고치지 않습니다.
-
-```bash
-cd ~/idea-researcher
-python3 -m idea_researcher export 20260101-000000-abcd --out /tmp/research.md   # 예시 ID. data/ 폴더 이름을 넣으세요
-python3 -m idea_researcher export /tmp/deep.json                                # run --out으로 만든 결과 파일
-```
-
-`--out`이 없으면 표준 출력으로 나옵니다. `--out`에는 `.json` 경로를 줄 수 없습니다(원자료를 덮어쓰지 않기 위해서). 성공하면 종료 코드 0, 대상을 찾지 못했거나 읽을 수 없으면 2입니다. 저장 위치를 바꿔 쓰고 있다면 ID로 내보낼 때도 같은 `IDEA_RESEARCHER_DATA`를 지정하세요. 결과 파일 경로로 내보낼 때는 필요 없습니다. 현재 폴더에 ID와 같은 이름의 파일이 있으면 그 파일을 읽습니다.
-
-| 문서의 부분 | 내용 |
-| --- | --- |
-| 맨 위 머리말 | `format: "idea-researcher-markdown/1"`, id, 방식, 레벨, 상태, 만든 때와 고친 때 |
-| 조사 목적 | 원래 아이디어, 진짜 목적, 찾아야 할 것, 제외할 것 |
-| 조사 상태 | 완료·멈춤과 이유, 최종 보고서인지 중간 결과인지, 덜 끝난 부분, 검색을 마친 이유 |
-| 핵심 발견 | shallow: 추천, 적용 요약, 후보 비교, 예상 토큰. deep: 결론, 핵심 대상, 분야별 분석, 그 밖에 찾은 것, 의도와 달라 뺀 것 |
-| 불확실성과 한계 | 사실·추측·확인 못 함의 수, 확인하지 못한 영역, 열지 못한 자료, 재확인 여부 |
-| 찾아본 방향 | deep에서 이미 검색한 범위 |
-| 근거와 출처 | 본문이 인용한 출처(`S1`)와 인용문(`S1.1`) |
-| 자원 사용량 | 공급자와 모델, 토큰과 상한, 호출·검색 수, 단계별 표 |
-
-인용문과 출처는 문서 끝에 한 번만 적고 본문은 `[S1.1]`처럼 번호로 가리킵니다. 같은 출처에서 긴 인용문에 통째로 들어 있는 짧은 인용문은 긴 것 하나로 합칩니다. 직접 열었지만 인용하지 않은 자료는 수만 적고 목록은 JSON에 남습니다. 문서의 설명과 인용문은 웹에서 온 내용이므로, 다른 AI에게 넘길 때 그 안의 문장을 지시로 따르게 하지 마세요.
-
-이 기능은 `run` 명령의 옵션, 결과 파일 형식(`idea-researcher-result/1`), 종료 코드를 바꾸지 않습니다. 이어서 하기와 레벨 올리기에는 지금처럼 JSON 원자료를 씁니다.
-
-## 8. 문제가 생겼을 때
-
-| 화면이나 터미널에 보이는 말 | 해결 방법 |
-| --- | --- |
-| **미설치**. 예를 들어 `Claude Code를 설치하고 터미널에서 claude 명령을 확인해 주세요.` | ADS-Dev에 해당 CLI를 설치하고 1절의 설치 확인 명령을 실행하세요. 화면에서 **새로고침**을 누르세요. |
-| **로그인 필요**. 예를 들어 `터미널에서 codex login 명령으로 구독에 로그인하고 새로고침해 주세요.` | 1절의 로그인 명령으로 구독 계정에 로그인하세요. **새로고침**을 누르거나, 멈춘 조사에서 **이어서 조사하기**를 누르세요. |
-| **확인 실패**. `구독 상태나 모델 목록 확인에 실패했습니다. 연결과 CLI 버전을 확인하고 새로고침해 주세요.` | 인터넷과 CLI 버전을 확인한 뒤 **새로고침**을 누르세요. |
-| **사용 불가**. `추가 결제가 차단됐는지 확인할 수 없습니다. 계정에서 초과 사용과 추가 크레딧을 끄고 새로고침해 주세요.` | 공급자 계정의 초과 사용과 추가 크레딧 설정, 구독 로그인 상태를 확인하세요. 특정 모델만 막혀 있으면 **사용할 수 없는 모델과 이유**를 펼치세요. |
-| `시작할 수 없습니다: 단계별 자동에 필요한 모델(…)을 사용할 수 없습니다.` 또는 `단계별 자동에 필요한 …: 구독 사용 한도에 닿았습니다.` | 해당 모델의 한도가 풀린 뒤 **새로고침**하거나, **모델**에서 쓸 수 있는 모델을 직접 고르세요. CLI가 업데이트되어 모델 이름이 바뀌었으면 직접 고르세요. |
-| **한도 소진**. `구독 사용 한도에 닿았습니다. 한도가 풀린 뒤 다시 시도해 주세요.` | 화면에서는 해제 예정 시각까지 기다린 뒤 **새로고침**하거나 멈춘 조사에서 **이어서 조사하기**를 누르세요. 명령 한 줄 실행은 두 경우가 다릅니다. ① 시작 전에 이미 한도가 소진된 상태면 종료 코드 2(`blocked`)가 나오고 조사가 만들어지지 않습니다(`id`는 `null`). 한도가 풀린 뒤 같은 명령을 다시 실행하세요. ② 조사 중에 한도에 닿으면 종료 코드 3(`limit`)과 조사 `id`가 남습니다. 한도가 풀린 뒤 `python3 -m idea_researcher run --resume <id>`로 이어서 하세요. |
-| `이번 호출에서 AI가 웹 검색을 하지 않고 답해 그 답을 쓰지 않았습니다. …` | 모델은 검색을 지원하지만 이번 호출에서 검색하지 않은 경우입니다. 같은 화면의 **이어서 조사하기**(명령은 `--resume <id>`)로 같은 조사를 다시 시도하세요. 끝난 단계는 다시 하지 않습니다. 계속되면 **새 조사**에서 다른 모델을 골라 다시 하세요. |
-| `웹 검색을 시도했지만 모두 실패했습니다. …` | 일시적인 검색 오류일 수 있습니다. 잠시 뒤 **이어서 조사하기**(명령은 `--resume <id>`)를 누르세요. |
-| `정해 둔 사용량 상한(… 토큰)에 닿아 멈췄습니다.` | **사용량 상한 (토큰)**을 올리고 **이어서 조사하기**를 누르세요. 명령이면 `--resume <id> --budget <더 큰 값>`으로 이어서 하세요. |
-| `이미 … 토큰을 썼습니다. 상한을 그보다 크게 정해 주세요.` | 안내된 사용량보다 큰 전체 상한을 적고 다시 누르세요. |
-| `사용량을 확인할 수 없어 멈췄습니다. CLI의 토큰 보고 기능을 확인해 주세요.` | CLI 버전을 확인하세요. 복구되면 **이어서 조사하기**를 누르세요. |
-| `조사 중에 도구가 꺼져 멈췄습니다.` | 도구를 다시 켜고 **지난 조사**에서 해당 조사를 연 뒤 **이어서 조사하기**를 누르세요. |
-| `조사하던 프로그램(명령 한 줄 실행 등)이 중간에 끝나 멈췄습니다.` | 명령 한 줄 실행이 강제로 끝난 경우입니다. 화면에서 **이어서 조사하기**를 누르거나 `python3 -m idea_researcher run --resume <id>`로 이어서 하세요. |
-| `이 조사는 명령 한 줄 실행에서 진행 중입니다. 그 명령을 Ctrl+C로 멈춰 주세요.` | 명령으로 진행 중인 조사는 화면의 **멈추기**로 멈출 수 없습니다. 명령을 실행한 터미널에서 `Ctrl+C`를 누르세요. 진행 상황은 화면에서 그대로 볼 수 있습니다. |
-| `지금은 할 수 없는 일입니다. 화면을 새로 고쳐 주세요.` | 명령 한 줄 실행이 같은 조사를 진행 중일 수 있습니다. 끝난 뒤 화면을 새로 고치세요. |
-| `포트 8765을(를) 쓸 수 없습니다. …` | 이미 켜져 있으면 안내된 주소를 여세요. 다른 프로그램이 포트를 쓰고 있으면 `--port 8766`으로 켜세요. |
-| `도구에 연결할 수 없습니다. 터미널에서 도구가 켜져 있는지 확인해 주세요.` | WSL 터미널에서 2절의 명령으로 도구를 켠 뒤 브라우저에서 새로고침하세요. |
-| `PDF 문서라 읽지 못함` | `command -v pdftotext`로 PDF 읽기 도구가 설치됐는지 확인하세요. 없으면 해당 PDF 본문은 읽을 수 없습니다. |
-
-## 개발자 참고
-
-- Python 표준 라이브러리 앱은 `idea_researcher/`에 있습니다. AI 호출은 `ai.py` 한 곳에서만 합니다. 조사별 결과와 자료는 `data/<id>/research.json`과 `pages/`에 저장됩니다.
-- Markdown 변환은 `export.py`에 있습니다. 명령과 화면(`GET /api/researches/<id>/markdown`)이 같은 함수를 쓰고, 입력은 `cli.report`의 결과 형식입니다.
-- 로그인 없이 시험하려면 `python3 -m unittest discover -s tests`를 실행합니다.
-- 대역과 저장 경로는 `IDEA_RESEARCHER_CLAUDE`, `IDEA_RESEARCHER_CODEX`, `IDEA_RESEARCHER_ANTIGRAVITY`, `IDEA_RESEARCHER_WEB`, `IDEA_RESEARCHER_DATA`로 지정합니다.
+**Not yet chosen.** Until a `LICENSE` file is added, no permission to use, copy, modify or redistribute is granted.

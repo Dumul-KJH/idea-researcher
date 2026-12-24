@@ -13,6 +13,7 @@ import socket
 import ssl
 import subprocess
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -46,17 +47,56 @@ def normalize(url):
                                     urllib.parse.quote(query, safe="=&%/:@!$'()*+,;~?-._[]"), ""))
 
 
+def _public(host, port):
+    """이름을 풀어 모두 공개 주소일 때만 돌려준다."""
+    try:
+        found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        raise CannotOpen("존재하지 않는 주소")
+    if not found or not all(ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in found):
+        raise CannotOpen("공개된 인터넷 주소가 아님")
+    return [a[4][:2] for a in found]
+
+
 def _guard(url):
     """검색 결과가 내 컴퓨터나 집 안 네트워크를 가리키게 하지 못한다."""
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise CannotOpen("열 수 없는 주소")
-    try:
-        found = socket.getaddrinfo(parts.hostname, parts.port or 443, type=socket.SOCK_STREAM)
-    except (OSError, UnicodeError):
-        raise CannotOpen("존재하지 않는 주소")
-    if not all(ipaddress.ip_address(a[4][0].split("%")[0]).is_global for a in found):
-        raise CannotOpen("공개된 인터넷 주소가 아님")
+    _public(parts.hostname, parts.port or 443)
+
+
+def _connect(address, *args):
+    """socket.create_connection 대신 쓴다. 검사한 IP로 바로 접속해, 검사 뒤에 DNS 답을 바꿔도 내부망에 닿지 않는다."""
+    error = None
+    for target in _public(*address):
+        try:
+            return socket.create_connection(target, *args)
+        except OSError as failed:
+            error = failed
+    raise error
+
+
+def _pinned(base, req):
+    # 프록시를 거치면 이름 풀이와 접속을 프록시가 하므로 여기서 고정할 수 없다.
+    if req.has_proxy() or req._tunnel_host:
+        return base
+
+    class Pinned(base):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._create_connection = _connect  # HTTPS의 인증서와 SNI 확인은 그대로 원래 이름으로 한다
+    return Pinned
+
+
+class _HTTP(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_pinned(http.client.HTTPConnection, req), req)
+
+
+class _HTTPS(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_pinned(http.client.HTTPSConnection, req), req, context=self._context)
 
 
 class _Redirect(urllib.request.HTTPRedirectHandler):
@@ -75,7 +115,7 @@ def _download(url, accept="text/html,application/xhtml+xml,*/*;q=0.8"):
         if isinstance(page, int):
             raise CannotOpen(_status(page))
         return page.encode(), "text/html; charset=utf-8", url
-    opener = urllib.request.build_opener(_Redirect, urllib.request.HTTPCookieProcessor())
+    opener = urllib.request.build_opener(_HTTP, _HTTPS, _Redirect, urllib.request.HTTPCookieProcessor())
     req = urllib.request.Request(url, headers={
         "User-Agent": AGENT, "Accept": accept, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
         "Accept-Encoding": "gzip, deflate"})
@@ -88,7 +128,7 @@ def _download(url, accept="text/html,application/xhtml+xml,*/*;q=0.8"):
                 if encoding == "gzip":
                     body = zlib.decompressobj(31).decompress(body, MAX_BYTES * 4)
                 elif encoding == "deflate":
-                    body = zlib.decompress(body)
+                    body = zlib.decompressobj().decompress(body, MAX_BYTES * 4)
                 return body, res.headers.get("Content-Type") or "", res.geturl()
         except CannotOpen as error:
             if attempt == 1 and str(error) == "존재하지 않는 주소":
@@ -306,34 +346,96 @@ def focus(text, terms, limit):
     return "\n".join(out)
 
 
+DASHES = str.maketrans(dict.fromkeys("‐‑‒–—−－", "-"))
+
+
 @lru_cache(maxsize=200)
 def _plain(text):
-    """글자와 숫자만 남기고, 원래 위치도 함께 돌려준다."""
+    """비교용으로 글자와 숫자만 남기되, 수의 뜻을 바꾸는 기호는 남긴다. 원래 위치도 함께 돌려준다.
+
+    남기는 것: 숫자 사이의 구분(1.5, 10-20, 1/2), 음수 부호, 앞의 소수점(.5), %, 통화 기호. 세 자리 쉼표는 뺀다."""
+    signs = text.translate(DASHES)  # 글자 수가 같아 위치가 그대로다
     chars, where = [], array("I")
-    for i, c in enumerate(text):
+
+    def keep(c, i):
+        chars.append(c)
+        where.append(i)
+    digit = -1  # 마지막으로 남긴 것이 숫자일 때 그 위치
+    for i, c in enumerate(signs):
         if c.isalnum():
+            if c.isdecimal() and 0 <= digit < i - 1:
+                gap = re.sub(r"\s+", " ", signs[digit + 1:i])
+                if not (gap == "," and re.match(r"\d{3}(?!\d)", signs[i:i + 4])):
+                    for g in gap:
+                        keep(g, i)
             for low in c.lower():
-                chars.append(low)
-                where.append(i)
+                keep(low, i)
+            digit = i if c.isdecimal() else -1  # 각주 ³ 같은 윗첨자는 수의 일부로 치지 않는다
+            continue
+        before = signs[i - 1] if i else " "
+        if c in "%％":
+            keep("%", i)
+        elif unicodedata.category(c) == "Sc":
+            keep(c, i)
+        elif c == "-" and re.match(r"[$€£¥₩]?\.?\d", signs[i + 1:i + 4]) and not (before.isascii() and before.isalnum()):
+            keep("-", i)  # GPT-4처럼 영문·숫자 뒤의 것은 음수 부호가 아니다
+        elif c == "." and signs[i + 1:i + 2].isdigit() and not before.isalnum():
+            keep(".", i)
+        else:
+            continue
+        digit = -1
     return "".join(chars), where
 
 
+def _cuts_number(body, start, end):
+    """body[start:end]가 수의 중간에서 잘렸는지. 1.5에서 5만, -5에서 5만, 150에서 15만 떼면 뜻이 달라진다."""
+    head, before = body[start], body[start - 1] if start else ""
+    if head.isdecimal() and before:
+        if before.isdecimal() or before in ".,-~/:":
+            return True
+        if unicodedata.category(before) == "Sc" and body[start - 2:start - 1] == "-":
+            return True
+    elif before == "-" and (head == "." or unicodedata.category(head) == "Sc"):
+        return True
+    after = body[end:end + 1]
+    if body[end - 1].isdecimal() and after:
+        return after.isdecimal() or after == "%" or (after in ".,-~/:" and body[end + 1:end + 2].isdecimal())
+    return False
+
+
 def find_quote(quote, text):
-    """인용문이 본문에 실제로 있으면 시작 위치, 없으면 -1. 띄어쓰기와 문장부호 차이는 무시한다."""
+    """인용문이 본문에 이어진 그대로 있으면 시작 위치, 없으면 -1. 띄어쓰기와 문장부호 차이는 무시한다.
+
+    중간을 줄인 인용(...)과 수의 일부만 떼어 낸 인용은 뜻이 달라질 수 있어 받지 않는다."""
     body, where = _plain(text)
-    first = -1
-    parts = [p for p in (_plain(p)[0] for p in re.split(r"\.{3}|…|\n", quote)) if p]
-    if sum(map(len, parts)) < 4:
+    part = _plain(quote)[0]
+    if sum(c.isalnum() for c in part) < 4:
         return -1
-    position = 0
+    at = body.find(part)
+    while at >= 0:
+        if not _cuts_number(body, at, at + len(part)):
+            return where[at]
+        at = body.find(part, at + 1)
+    return -1
+
+
+@lru_cache(maxsize=200)
+def _letters(text):
+    return "".join(low for c in text if c.isalnum() for low in c.lower())
+
+
+def loose_quote(quote, text):
+    """예전의 느슨한 대조. 저장된 보고서가 가리키는 근거 번호를 그대로 두는 데에만 쓰고, 근거 인정에는 쓰지 않는다."""
+    body, position = _letters(text), 0
+    parts = [p for p in (_letters(p) for p in re.split(r"\.{3}|…|\n", quote)) if p]
+    if sum(map(len, parts)) < 4:
+        return False
     for part in parts:
         at = body.find(part, position)
         if at < 0:
-            return -1
-        if first < 0:
-            first = where[at]
+            return False
         position = at + len(part)
-    return first
+    return True
 
 
 def around(quote, text, width=450):

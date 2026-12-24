@@ -397,7 +397,7 @@ class Web(unittest.TestCase):
         text = "가격은 월 9,900원 부터\n시작합니다. Plans start at “$14.99” per month."
         self.assertEqual(web.find_quote("월 9,900원부터 시작합니다", text), 4)
         self.assertGreater(web.find_quote('plans start at "$14.99"', text), 0)
-        self.assertGreaterEqual(web.find_quote("가격은 월 ... per month", text), 0)
+        self.assertEqual(web.find_quote("가격은 월 ... per month", text), -1, "중간을 줄인 인용은 받지 않는다")
         self.assertEqual(web.find_quote("월 8,900원부터", text), -1)
         self.assertEqual(web.find_quote("...", text), -1)
 
