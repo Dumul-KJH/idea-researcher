@@ -1,0 +1,705 @@
+{
+ "id": "20261222-140448-d966",
+ "idea": "[구버전] 혼자 사는 부모님께 매일 안부 전화를 걸어 주는 사업",
+ "mode": "deep",
+ "budget": 3450000,
+ "created": "2026-12-22T14:04:48+09:00",
+ "updated": "2026-12-22T14:04:49+09:00",
+ "status": "done",
+ "phase": "research",
+ "stop": null,
+ "intent": {
+  "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+  "find": [
+   "안부 확인 전화 서비스",
+   "고령자 돌봄 앱"
+  ],
+  "exclude": [
+   "병원 예약 서비스"
+  ]
+ },
+ "questions": [],
+ "answers": [],
+ "usage": {
+  "input": 95000,
+  "output": 47500,
+  "cache_write": 28500,
+  "cache_read": 190000
+ },
+ "calls": 19,
+ "steps": {
+  "intent": {
+   "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+   "find": [
+    "안부 확인 전화 서비스",
+    "고령자 돌봄 앱"
+   ],
+   "exclude": [
+    "병원 예약 서비스"
+   ],
+   "questions": []
+  },
+  "plan": {
+   "directions": [
+    {
+     "title": "국내 서비스",
+     "goal": "한국의 경쟁자",
+     "queries": [
+      "안부 확인",
+      "elder check in"
+     ]
+    },
+    {
+     "title": "해외 서비스",
+     "goal": "영어권 경쟁자",
+     "queries": [
+      "안부 확인",
+      "elder check in"
+     ]
+    },
+    {
+     "title": "실패 사례",
+     "goal": "중단된 시도",
+     "queries": [
+      "안부 확인",
+      "elder check in"
+     ]
+    },
+    {
+     "title": "규제",
+     "goal": "개인정보 규제",
+     "queries": [
+      "안부 확인",
+      "elder check in"
+     ]
+    }
+   ]
+  },
+  "search:1:0": {
+   "hits": [
+    {
+     "url": "https://alpha.example/",
+     "name": "알파 돌봄",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://paid.example/",
+     "name": "유료 보고서",
+     "why": "시장 규모"
+    }
+   ],
+   "blocked": [
+    "시장 조사 유료 보고서"
+   ],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "search:1:1": {
+   "hits": [
+    {
+     "url": "https://beta.example/",
+     "name": "Beta Check",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://alpha.example/?utm_source=x",
+     "name": "알파 돌봄",
+     "why": "중복"
+    }
+   ],
+   "blocked": [],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "search:1:3": {
+   "hits": [
+    {
+     "url": "https://law.example/",
+     "name": "개인정보 안내",
+     "why": "민감정보"
+    }
+   ],
+   "blocked": [],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "search:1:2": {
+   "hits": [
+    {
+     "url": "https://gamma.example/",
+     "name": "Gamma",
+     "why": "중단"
+    }
+   ],
+   "blocked": [],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "open:1:0": [
+   "P1",
+   "P2"
+  ],
+  "open:1:1": [
+   "P3"
+  ],
+  "open:1:2": [
+   "P4"
+  ],
+  "open:1:3": [
+   "P5"
+  ],
+  "extract:1:0": {
+   "items": [
+    {
+     "name": "알파 돌봄",
+     "kind": "서비스",
+     "what": "안부 전화 서비스",
+     "url": "https://alpha.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 어르신의 안부를 매일 확인합니다.",
+       "page": "P1",
+       "quote": "혼자 사는 어르신의 안부를 매일 전화로 확인합니다"
+      }
+     ],
+     "diff": [
+      {
+       "text": "서울과 경기에서만 됩니다.",
+       "page": "P1",
+       "quote": "서비스 지역은 서울과 경기입니다"
+      }
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 9,900원부터입니다.",
+     "page": "P1",
+     "quote": "월 9,900원부터 시작합니다"
+    },
+    {
+     "topic": "demand",
+     "text": "지어낸 사실입니다.",
+     "page": "P1",
+     "quote": "이 문장은 원문에 없습니다 정말로"
+    }
+   ]
+  },
+  "extract:1:1": {
+   "items": [
+    {
+     "name": "Beta Check",
+     "kind": "서비스",
+     "what": "아침 안부 전화",
+     "url": "https://beta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "받지 않으면 가족에게 알립니다.",
+       "page": "P3",
+       "quote": "alerts family members when nobody answers"
+      }
+     ],
+     "diff": [
+      {
+       "text": "미국과 캐나다에서만 됩니다.",
+       "page": "P3",
+       "quote": "available in the United States and Canada only"
+      }
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 14.99달러부터입니다.",
+     "page": "P3",
+     "quote": "Plans start at $14.99 per month"
+    }
+   ]
+  },
+  "extract:1:2": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "failure",
+     "text": "Gamma는 2024년 5월 문을 닫았습니다.",
+     "page": "P4",
+     "quote": "Gamma Companion shut down in May 2024"
+    }
+   ]
+  },
+  "extract:1:3": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "regulation",
+     "text": "건강 정보는 별도 동의가 필요합니다.",
+     "page": "P5",
+     "quote": "민감정보에 해당하여 정보주체의 별도 동의를 받아야"
+    }
+   ]
+  },
+  "review:1": {
+   "next_directions": [
+    {
+     "title": "오픈소스",
+     "goal": "공개된 프로그램",
+     "queries": [
+      "open source elder"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ],
+   "duplicates": [],
+   "core": [
+    "I1",
+    "I2"
+   ]
+  },
+  "search:2:0": {
+   "hits": [
+    {
+     "url": "https://delta.example/",
+     "name": "Delta Voice",
+     "why": "오픈소스"
+    }
+   ],
+   "blocked": [],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "open:2:0": [
+   "P6"
+  ],
+  "extract:2:0": {
+   "items": [
+    {
+     "name": "Delta Voice",
+     "kind": "오픈소스",
+     "what": "안부 음성 비서",
+     "url": "https://delta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 노인의 안부를 확인합니다.",
+       "page": "P6",
+       "quote": "checks in on seniors living alone"
+      }
+     ],
+     "diff": [
+      {
+       "text": "직접 설치해야 합니다.",
+       "page": "",
+       "quote": ""
+      }
+     ]
+    }
+   ],
+   "facts": []
+  },
+  "review:2": {
+   "next_directions": [
+    {
+     "title": "마지막 확인",
+     "goal": "빠진 것",
+     "queries": [
+      "안부 로봇"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ],
+   "duplicates": [],
+   "core": [
+    "I1",
+    "I2",
+    "I3"
+   ]
+  },
+  "search:3:0": {
+   "hits": [],
+   "blocked": [],
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "open:3:0": [],
+  "review:3": {
+   "next_directions": [],
+   "not_covered": [
+    "통신사 내부 자료"
+   ],
+   "duplicates": [],
+   "core": [
+    "I1",
+    "I2",
+    "I3"
+   ]
+  },
+  "core": {
+   "items": [
+    {
+     "id": "I1",
+     "what": "안부 전화 서비스",
+     "match": [
+      {
+       "text": "목적이 같습니다.",
+       "kind": "fact",
+       "refs": [
+        "F1"
+       ]
+      }
+     ],
+     "diff": [
+      {
+       "text": "대상 고객이 다른 것으로 보입니다.",
+       "kind": "guess",
+       "refs": []
+      }
+     ]
+    },
+    {
+     "id": "I2",
+     "what": "아침 안부 전화",
+     "match": [
+      {
+       "text": "목적이 같습니다.",
+       "kind": "fact",
+       "refs": [
+        "F4"
+       ]
+      }
+     ],
+     "diff": [
+      {
+       "text": "대상 고객이 다른 것으로 보입니다.",
+       "kind": "guess",
+       "refs": []
+      }
+     ]
+    },
+    {
+     "id": "I3",
+     "what": "안부 음성 비서",
+     "match": [
+      {
+       "text": "목적이 같습니다.",
+       "kind": "fact",
+       "refs": [
+        "F9"
+       ]
+      }
+     ],
+     "diff": [
+      {
+       "text": "대상 고객이 다른 것으로 보입니다.",
+       "kind": "guess",
+       "refs": []
+      }
+     ]
+    }
+   ]
+  },
+  "report": {
+   "headline": "같은 목적의 서비스가 이미 있지만 전국을 다루는 것은 찾지 못했습니다.",
+   "exists": [
+    {
+     "text": "알파 돌봄이 매일 안부 전화를 합니다.",
+     "kind": "fact",
+     "refs": [
+      "F1"
+     ]
+    }
+   ],
+   "missing": [
+    {
+     "text": "전국 서비스는 이번 조사에서 찾지 못했습니다.",
+     "kind": "guess",
+     "refs": []
+    }
+   ],
+   "sections": {
+    "competitors": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "[과장] 알파 돌봄은 전국 1위입니다.",
+       "kind": "fact",
+       "refs": [
+        "F1"
+       ]
+      },
+      {
+       "text": "[거짓] 알파 돌봄은 무료입니다.",
+       "kind": "fact",
+       "refs": [
+        "F1"
+       ]
+      }
+     ]
+    },
+    "demand": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "없는 근거를 댄 주장입니다.",
+       "kind": "fact",
+       "refs": [
+        "F999"
+       ]
+      }
+     ]
+    },
+    "pricing": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "월 9,900원부터입니다 [F3].",
+       "kind": "fact",
+       "refs": [
+        "F3"
+       ]
+      }
+     ]
+    },
+    "failures": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "수익을 못 내면 중단될 수 있습니다.",
+       "kind": "guess",
+       "refs": [
+        "F3"
+       ]
+      }
+     ]
+    },
+    "regulation": {
+     "applies": false,
+     "skip_reason": "시험용 생략 이유입니다.",
+     "claims": []
+    },
+    "gaps": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "지방이 비어 있는 것으로 보입니다.",
+       "kind": "guess",
+       "refs": []
+      }
+     ]
+    },
+    "next_checks": {
+     "applies": true,
+     "skip_reason": "",
+     "claims": [
+      {
+       "text": "보호자 10명에게 낼 금액을 묻습니다.",
+       "kind": "action",
+       "refs": []
+      }
+     ]
+    }
+   }
+  },
+  "verify:1": {
+   "results": [
+    {
+     "n": 0,
+     "verdict": "ok",
+     "text": ""
+    },
+    {
+     "n": 2,
+     "verdict": "ok",
+     "text": ""
+    },
+    {
+     "n": 4,
+     "verdict": "ok",
+     "text": ""
+    },
+    {
+     "n": 6,
+     "verdict": "ok",
+     "text": ""
+    },
+    {
+     "n": 8,
+     "verdict": "fix",
+     "text": "고친 문장입니다."
+    },
+    {
+     "n": 9,
+     "verdict": "unsupported",
+     "text": ""
+    },
+    {
+     "n": 11,
+     "verdict": "ok",
+     "text": ""
+    }
+   ]
+  },
+  "verified": true
+ },
+ "pages": {
+  "P1": {
+   "url": "https://alpha.example/",
+   "title": "알파 돌봄",
+   "ok": true,
+   "reason": ""
+  },
+  "P2": {
+   "url": "https://paid.example/",
+   "title": "",
+   "ok": false,
+   "reason": "자동 열람을 막음 (403)"
+  },
+  "P3": {
+   "url": "https://beta.example/",
+   "title": "Beta Check",
+   "ok": true,
+   "reason": ""
+  },
+  "P4": {
+   "url": "https://gamma.example/",
+   "title": "Gamma closes",
+   "ok": true,
+   "reason": ""
+  },
+  "P5": {
+   "url": "https://law.example/",
+   "title": "개인정보 안내",
+   "ok": true,
+   "reason": ""
+  },
+  "P6": {
+   "url": "https://delta.example/",
+   "title": "Delta Voice",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-22T14:04:48+09:00",
+   "text": "의도를 파악했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:48+09:00",
+   "text": "조사 방향을 정했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:48+09:00",
+   "text": "1회차 검색: 국내 서비스"
+  },
+  {
+   "at": "2026-12-22T14:04:48+09:00",
+   "text": "1회차 검색: 해외 서비스"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 검색: 규제"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 검색: 실패 사례"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차: 지금까지 자료 4개를 직접 열었습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 자료 읽기: 국내 서비스"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 자료 읽기: 해외 서비스"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 자료 읽기: 실패 사례"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 자료 읽기: 규제"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "1회차 결과를 검토했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "2회차 검색: 오픈소스"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "2회차: 지금까지 자료 5개를 직접 열었습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "2회차 자료 읽기: 오픈소스"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "2회차 결과를 검토했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "2회차에서 새로 나온 핵심 대상: 1개"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "3회차 검색: 마지막 확인"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "3회차: 지금까지 자료 5개를 직접 열었습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "3회차 결과를 검토했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "3회차에서 새로 나온 핵심 대상: 0개"
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "핵심 대상을 비교했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "보고서를 썼습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "출처를 다시 확인했습니다 (1/1)."
+  },
+  {
+   "at": "2026-12-22T14:04:49+09:00",
+   "text": "조사를 마쳤습니다."
+  }
+ ]
+}

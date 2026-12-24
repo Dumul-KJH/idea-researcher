@@ -1,0 +1,995 @@
+{
+ "intent_clear": {
+  "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+  "find": [
+   "안부 확인 전화 서비스",
+   "고령자 돌봄 앱"
+  ],
+  "exclude": [
+   "병원 예약 서비스",
+   "범용 음성 비서(Siri 등)",
+   "청각장애인 보조 기기"
+  ],
+  "questions": []
+ },
+ "intent_vague": {
+  "purpose": "무언가를 관리하는 앱을 만든다.",
+  "find": [
+   "관리 앱"
+  ],
+  "exclude": [],
+  "questions": [
+   {
+    "question": "무엇을 관리하려는 건가요?",
+    "options": [
+     "일정",
+     "재고",
+     "건강"
+    ]
+   },
+   {
+    "question": "누가 쓰나요?",
+    "options": [
+     "나 혼자",
+     "가게 직원"
+    ]
+   }
+  ]
+ },
+ "intent_answered": {
+  "purpose": "가게 직원이 재고를 함께 관리한다.",
+  "find": [
+   "재고 관리 앱"
+  ],
+  "exclude": [
+   "개인 일정 관리"
+  ],
+  "questions": []
+ },
+ "s_search": {
+  "candidates": [
+   {
+    "name": "Kuma",
+    "what": "설치형 가동 감시 도구",
+    "urls": [
+     "https://github.com/example/kuma"
+    ]
+   },
+   {
+    "name": "Gatus",
+    "what": "설정 파일 기반 상태 페이지",
+    "urls": [
+     "https://github.com/example/gatus"
+    ]
+   },
+   {
+    "name": "Saas",
+    "what": "감시 서비스",
+    "urls": [
+     "https://saas.example/pricing",
+     "https://nowhere.example/"
+    ]
+   }
+  ],
+  "note": "대표 오픈소스가 뚜렷합니다."
+ },
+ "s_judge": {
+  "no_fit": "",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 300000,
+    "high": 800000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 40000,
+    "high": 120000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "use_as_is",
+  "verdict_reason": "대체가 훨씬 적게 듭니다.",
+  "summary": {
+   "goal": "내 웹사이트가 멈추면 알려주는 기능",
+   "use": [
+    "Kuma (https://github.com/example/kuma, MIT 라이선스)"
+   ],
+   "apply": [
+    "1. 서버에 설치한다",
+    "2. 감시할 주소를 등록한다"
+   ],
+   "build_new": [
+    "문자 알림 연결"
+   ],
+   "cautions": [
+    "서버를 따로 켜 둬야 한다"
+   ]
+  },
+  "build_items_x": [
+   {
+    "what": "연결",
+    "category": "연결",
+    "low": 900000,
+    "high": 990000
+   }
+  ],
+  "candidates": [
+   {
+    "name": "Kuma",
+    "repo_url": "https://github.com/example/kuma",
+    "source_public": true,
+    "kind": "프로그램",
+    "fit": "high",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔다고 합니다(원문 확인 안 됨).",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    }
+   },
+   {
+    "name": "Gatus",
+    "repo_url": "https://github.com/example/gatus",
+    "source_public": true,
+    "kind": "프로그램",
+    "fit": "partial",
+    "meets": [
+     {
+      "text": "설정 파일로 상태 페이지를 만듭니다.",
+      "page": "P2",
+      "quote": "status page driven by a single configuration file"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "알림 연결 종류가 적습니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "license": {
+     "text": "Apache 2.0 라이선스입니다.",
+     "page": "P2",
+     "quote": "Licensed under Apache License 2.0"
+    },
+    "maintenance": {
+     "text": "확인하지 못함",
+     "page": "",
+     "quote": ""
+    }
+   },
+   {
+    "name": "Saas",
+    "repo_url": "https://saas.example/pricing",
+    "source_public": false,
+    "kind": "기타",
+    "fit": "partial",
+    "meets": [
+     {
+      "text": "무료로 50개까지 감시합니다.",
+      "page": "P3",
+      "quote": "Free plan includes 50 monitors"
+     }
+    ],
+    "lacks": [],
+    "license": {
+     "text": "자체 이용약관을 따릅니다.",
+     "page": "P3",
+     "quote": "All plans are subject to our terms of service"
+    },
+    "maintenance": {
+     "text": "확인하지 못함",
+     "page": "",
+     "quote": ""
+    }
+   }
+  ]
+ },
+ "s_judge_tiny": {
+  "no_fit": "기능이 작아 어느 것도 붙일 가치가 없습니다.",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 5000,
+    "high": 15000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 20000,
+    "high": 50000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "build",
+  "verdict_reason": "직접 만드는 편이 쌉니다.",
+  "summary": {
+   "goal": "특수한 기능",
+   "use": [],
+   "apply": [
+    "작은 모듈로 직접 만든다"
+   ],
+   "build_new": [
+    "전체"
+   ],
+   "cautions": [
+    "시험 자료가 필요하다"
+   ]
+  },
+  "candidates": [
+   {
+    "name": "Kuma",
+    "repo_url": "https://github.com/example/kuma",
+    "source_public": true,
+    "kind": "프로그램",
+    "fit": "low",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔다고 합니다(원문 확인 안 됨).",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    }
+   }
+  ]
+ },
+ "s_judge_none": {
+  "no_fit": "목적이 같은 것을 찾지 못했습니다.",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 100000,
+    "high": 300000
+   }
+  ],
+  "adopt_target": "Kuma를 고쳐 쓰기",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 200000,
+    "high": 500000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "build",
+  "verdict_reason": "맞는 후보가 없습니다.",
+  "summary": {
+   "goal": "특수한 기능",
+   "use": [],
+   "apply": [
+    "작은 모듈로 직접 만든다"
+   ],
+   "build_new": [
+    "전체"
+   ],
+   "cautions": [
+    "시험 자료가 필요하다"
+   ]
+  },
+  "candidates": [
+   {
+    "name": "Kuma",
+    "repo_url": "https://github.com/example/kuma",
+    "source_public": true,
+    "kind": "프로그램",
+    "fit": "low",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔다고 합니다(원문 확인 안 됨).",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    }
+   }
+  ]
+ },
+ "s_fix": {
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 300000,
+    "high": 800000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 40000,
+    "high": 120000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "use_as_is",
+  "verdict_reason": "대체가 적게 듭니다.",
+  "summary": {
+   "goal": "내 웹사이트가 멈추면 알려주는 기능",
+   "use": [
+    "Kuma (https://github.com/example/kuma, MIT)"
+   ],
+   "apply": [
+    "1. 서버에 설치한다",
+    "2. 감시할 주소를 등록한다"
+   ],
+   "build_new": [
+    "문자 알림 연결"
+   ],
+   "cautions": [
+    "서버를 따로 켜 둬야 한다"
+   ]
+  }
+ },
+ "plan": {
+  "directions": [
+   {
+    "title": "국내 서비스",
+    "goal": "한국의 경쟁자",
+    "queries": [
+     "부모님 안부 전화 서비스",
+     "독거노인 안부 확인 앱"
+    ]
+   },
+   {
+    "title": "해외 서비스",
+    "goal": "영어권 경쟁자",
+    "queries": [
+     "elder daily check in call",
+     "senior wellness call service"
+    ]
+   },
+   {
+    "title": "실패 사례",
+    "goal": "중단된 시도",
+    "queries": [
+     "elder care robot shut down",
+     "안부 서비스 종료"
+    ]
+   },
+   {
+    "title": "규제",
+    "goal": "개인정보 규제",
+    "queries": [
+     "건강정보 민감정보 동의",
+     "개인정보 보호법 안부"
+    ]
+   }
+  ]
+ },
+ "search": {
+  "국내 서비스": {
+   "hits": [
+    {
+     "url": "https://alpha.example/",
+     "name": "알파 돌봄",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://paid.example/",
+     "name": "유료 보고서",
+     "why": "시장 규모"
+    },
+    {
+     "url": "https://hearing.example/",
+     "name": "들림 보청 앱",
+     "why": "어르신 대상"
+    }
+   ],
+   "blocked": [
+    "시장 조사 유료 보고서"
+   ]
+  },
+  "해외 서비스": {
+   "hits": [
+    {
+     "url": "https://beta.example/",
+     "name": "Beta Check",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://alpha.example/?utm_source=x",
+     "name": "알파 돌봄",
+     "why": "중복"
+    },
+    {
+     "url": "https://siri.example/",
+     "name": "VoiceMate",
+     "why": "음성 비서"
+    }
+   ],
+   "blocked": []
+  },
+  "실패 사례": {
+   "hits": [
+    {
+     "url": "https://gamma.example/",
+     "name": "Gamma",
+     "why": "중단"
+    },
+    {
+     "url": "https://hospital.example/",
+     "name": "메디콜 예약",
+     "why": "어르신 전화"
+    },
+    {
+     "url": "https://zeta.example/",
+     "name": "Zeta 가족 알림",
+     "why": "가족 알림"
+    }
+   ],
+   "blocked": []
+  },
+  "규제": {
+   "hits": [
+    {
+     "url": "https://law.example/",
+     "name": "개인정보 안내",
+     "why": "민감정보"
+    }
+   ],
+   "blocked": []
+  },
+  "오픈소스": {
+   "hits": [
+    {
+     "url": "https://delta.example/",
+     "name": "Delta Voice",
+     "why": "오픈소스"
+    }
+   ],
+   "blocked": []
+  },
+  "마지막 확인": {
+   "hits": [
+    {
+     "url": "https://epsilon.example/",
+     "name": "Epsilon Call",
+     "why": "경쟁자"
+    }
+   ],
+   "blocked": []
+  },
+  "남은 확인": {
+   "hits": [],
+   "blocked": [
+    "통신사 안부 서비스 약관(로그인 필요)"
+   ]
+  },
+  "국내 서비스 재확인": {
+   "hits": [
+    {
+     "url": "https://alpha.example/",
+     "name": "알파 돌봄",
+     "why": "중복"
+    }
+   ],
+   "blocked": []
+  }
+ },
+ "extract": {
+  "https://alpha.example/": {
+   "items": [
+    {
+     "name": "알파 돌봄",
+     "kind": "서비스",
+     "what": "안부 전화 서비스",
+     "url": "https://alpha.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 어르신의 안부를 매일 확인합니다.",
+       "page": "PAGE",
+       "quote": "혼자 사는 어르신의 안부를 매일 전화로 확인합니다"
+      }
+     ],
+     "diff": [
+      {
+       "text": "서울과 경기에서만 됩니다.",
+       "page": "PAGE",
+       "quote": "서비스 지역은 서울과 경기입니다"
+      }
+     ],
+     "reason": ""
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 9,900원부터입니다.",
+     "page": "PAGE",
+     "quote": "월 9,900원부터 시작합니다"
+    },
+    {
+     "topic": "demand",
+     "text": "지어낸 사실입니다.",
+     "page": "PAGE",
+     "quote": "이 문장은 원문에 없습니다 정말로"
+    }
+   ]
+  },
+  "https://beta.example/": {
+   "items": [
+    {
+     "name": "Beta Check",
+     "kind": "서비스",
+     "what": "아침 안부 전화",
+     "url": "https://beta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "받지 않으면 가족에게 알립니다.",
+       "page": "PAGE",
+       "quote": "alerts family members when nobody answers"
+      }
+     ],
+     "diff": [
+      {
+       "text": "미국과 캐나다에서만 됩니다.",
+       "page": "PAGE",
+       "quote": "available in the United States and Canada only"
+      }
+     ],
+     "reason": ""
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 14.99달러부터입니다.",
+     "page": "PAGE",
+     "quote": "Plans start at $14.99 per month"
+    }
+   ]
+  },
+  "https://gamma.example/": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "failure",
+     "text": "Gamma는 2024년 5월 문을 닫았습니다.",
+     "page": "PAGE",
+     "quote": "Gamma Companion shut down in May 2024"
+    }
+   ]
+  },
+  "https://law.example/": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "regulation",
+     "text": "건강 정보는 별도 동의가 필요합니다.",
+     "page": "PAGE",
+     "quote": "민감정보에 해당하여 정보주체의 별도 동의를 받아야"
+    }
+   ]
+  },
+  "https://delta.example/": {
+   "items": [
+    {
+     "name": "Delta Voice",
+     "kind": "오픈소스",
+     "what": "안부 음성 비서",
+     "url": "https://delta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 노인의 안부를 확인합니다.",
+       "page": "PAGE",
+       "quote": "checks in on seniors living alone"
+      }
+     ],
+     "diff": [
+      {
+       "text": "직접 설치해야 합니다.",
+       "page": "",
+       "quote": ""
+      }
+     ],
+     "reason": ""
+    }
+   ],
+   "facts": []
+  },
+  "https://siri.example/": {
+   "items": [
+    {
+     "name": "VoiceMate",
+     "kind": "제품",
+     "what": "범용 음성 비서",
+     "url": "https://siri.example/",
+     "status": "active",
+     "relevance": "related",
+     "reason": "",
+     "match": [
+      {
+       "text": "음성으로 대화합니다.",
+       "page": "PAGE",
+       "quote": "general purpose voice assistant"
+      }
+     ],
+     "diff": [
+      {
+       "text": "안부 확인용이 아닙니다.",
+       "page": "",
+       "quote": ""
+      }
+     ]
+    }
+   ],
+   "facts": []
+  },
+  "https://hearing.example/": {
+   "items": [
+    {
+     "name": "들림 보청 앱",
+     "kind": "서비스",
+     "what": "청각장애 어르신용 소리 증폭 앱",
+     "url": "https://hearing.example/",
+     "status": "active",
+     "relevance": "excluded",
+     "reason": "사용자층(어르신)만 같고 목적은 청각 보조입니다.",
+     "match": [],
+     "diff": []
+    }
+   ],
+   "facts": []
+  },
+  "https://hospital.example/": {
+   "items": [
+    {
+     "name": "메디콜 예약",
+     "kind": "서비스",
+     "what": "어르신 병원 예약 전화 대행",
+     "url": "https://hospital.example/",
+     "status": "active",
+     "relevance": "related",
+     "reason": "",
+     "match": [
+      {
+       "text": "어르신에게 전화를 겁니다.",
+       "page": "PAGE",
+       "quote": "calls seniors to book hospital visits"
+      }
+     ],
+     "diff": [
+      {
+       "text": "병원 예약이 목적입니다.",
+       "page": "",
+       "quote": ""
+      }
+     ]
+    }
+   ],
+   "facts": []
+  },
+  "https://zeta.example/": {
+   "items": [
+    {
+     "name": "Zeta 가족 알림",
+     "kind": "서비스",
+     "what": "가족에게 일정 알림을 보내는 앱",
+     "url": "https://zeta.example/",
+     "status": "active",
+     "relevance": "related",
+     "reason": "",
+     "match": [
+      {
+       "text": "가족에게 알림을 보냅니다.",
+       "page": "PAGE",
+       "quote": "sends reminders to family members"
+      }
+     ],
+     "diff": [
+      {
+       "text": "안부 전화는 하지 않습니다.",
+       "page": "",
+       "quote": ""
+      }
+     ]
+    }
+   ],
+   "facts": []
+  },
+  "https://epsilon.example/": {
+   "items": [
+    {
+     "name": "Epsilon Call",
+     "kind": "서비스",
+     "what": "AI 안부 전화",
+     "url": "https://epsilon.example/",
+     "status": "active",
+     "relevance": "core",
+     "reason": "",
+     "match": [
+      {
+       "text": "AI가 매일 어르신께 안부 전화를 겁니다.",
+       "page": "PAGE",
+       "quote": "AI calls older adults every day to check in"
+      }
+     ],
+     "diff": [
+      {
+       "text": "일본에서만 운영됩니다.",
+       "page": "PAGE",
+       "quote": "available only in Japan"
+      }
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "topic": "competitor",
+     "text": "Epsilon Call은 2026년에 출시됐습니다.",
+     "page": "PAGE",
+     "quote": "launched in 2026"
+    }
+   ]
+  }
+ },
+ "core_names": [
+  "알파 돌봄",
+  "Beta Check",
+  "Delta Voice",
+  "Epsilon Call",
+  "메디콜 예약"
+ ],
+ "review": [
+  {
+   "next_directions": [
+    {
+     "title": "오픈소스",
+     "goal": "공개된 프로그램",
+     "queries": [
+      "open source elder check-in",
+      "부모님 안부 전화 서비스"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  },
+  {
+   "next_directions": [
+    {
+     "title": "마지막 확인",
+     "goal": "빠진 것",
+     "queries": [
+      "안부 로봇",
+      "AI 안부 전화"
+     ]
+    },
+    {
+     "title": "국내 서비스 재확인",
+     "goal": "한국의 경쟁자",
+     "queries": [
+      "부모님 안부 전화 서비스",
+      "독거노인 안부 확인 앱"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  },
+  {
+   "next_directions": [
+    {
+     "title": "남은 확인",
+     "goal": "아직 못 본 경쟁자",
+     "queries": [
+      "elder check-in startup"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  },
+  {
+   "next_directions": [],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  }
+ ],
+ "report": {
+  "headline": "같은 목적의 서비스가 이미 있지만 전국을 다루는 것은 찾지 못했습니다.",
+  "exists": [
+   {
+    "text": "알파 돌봄이 매일 안부 전화를 합니다.",
+    "kind": "fact",
+    "refs": [
+     "F1"
+    ]
+   }
+  ],
+  "missing": [
+   {
+    "text": "전국 서비스는 이번 조사에서 찾지 못했습니다.",
+    "kind": "guess",
+    "refs": []
+   }
+  ],
+  "sections": {
+   "competitors": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "[과장] 알파 돌봄은 전국 1위입니다.",
+      "kind": "fact",
+      "refs": [
+       "F1"
+      ]
+     },
+     {
+      "text": "[거짓] 알파 돌봄은 무료입니다.",
+      "kind": "fact",
+      "refs": [
+       "F1"
+      ]
+     }
+    ]
+   },
+   "demand": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "없는 근거를 댄 주장입니다.",
+      "kind": "fact",
+      "refs": [
+       "F999"
+      ]
+     }
+    ]
+   },
+   "pricing": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "월 9,900원부터입니다 [F3].",
+      "kind": "fact",
+      "refs": [
+       "F3"
+      ]
+     }
+    ]
+   },
+   "failures": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "수익을 못 내면 중단될 수 있습니다.",
+      "kind": "guess",
+      "refs": [
+       "F3"
+      ]
+     }
+    ]
+   },
+   "regulation": {
+    "applies": false,
+    "skip_reason": "시험용 생략 이유입니다.",
+    "claims": []
+   },
+   "gaps": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "지방이 비어 있는 것으로 보입니다.",
+      "kind": "guess",
+      "refs": []
+     }
+    ]
+   },
+   "next_checks": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "보호자 10명에게 낼 금액을 묻습니다.",
+      "kind": "action",
+      "refs": []
+     }
+    ]
+   }
+  }
+ },
+ "excluded_names": {
+  "VoiceMate": "음성 기술만 같고 목적은 범용 비서입니다.",
+  "메디콜 예약": "제외할 것(병원 예약 서비스)에 해당합니다."
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "id": "20261222-140452-7a4d",
+ "settings": {
+  "provider": "codex",
+  "model": "gpt-6-astra",
+  "effort": "medium"
+ },
+ "idea": "[직전] 웹사이트 감시 기능",
+ "mode": "shallow",
+ "budget": 8000000,
+ "created": "2026-12-22T14:04:52+09:00",
+ "updated": "2026-12-22T14:04:52+09:00",
+ "status": "done",
+ "phase": "research",
+ "stop": null,
+ "intent": {
+  "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+  "find": [
+   "안부 확인 전화 서비스",
+   "고령자 돌봄 앱"
+  ],
+  "exclude": [
+   "병원 예약 서비스"
+  ]
+ },
+ "questions": [],
+ "answers": [],
+ "usage": {
+  "input": 22500,
+  "output": 6000,
+  "cache_write": 0,
+  "cache_read": 1500
+ },
+ "calls": 3,
+ "costs": {
+  "intent": [
+   10000
+  ],
+  "s_search": [
+   10000
+  ],
+  "s_judge": [
+   10000
+  ]
+ },
+ "steps": {
+  "intent": {
+   "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+   "find": [
+    "안부 확인 전화 서비스",
+    "고령자 돌봄 앱"
+   ],
+   "exclude": [
+    "병원 예약 서비스"
+   ],
+   "questions": []
+  },
+  "s_search": {
+   "candidates": [
+    {
+     "name": "Kuma",
+     "what": "설치형 감시 도구",
+     "urls": [
+      "https://github.com/example/kuma"
+     ]
+    },
+    {
+     "name": "Saas",
+     "what": "감시 서비스",
+     "urls": [
+      "https://saas.example/pricing",
+      "https://nowhere.example/"
+     ]
+    }
+   ],
+   "note": "대표 후보가 뚜렷합니다.",
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "s_open": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "s_judge": {
+   "candidates": [
+    {
+     "name": "Kuma",
+     "url": "https://github.com/example/kuma",
+     "kind": "오픈소스",
+     "fit": "high",
+     "meets": [
+      {
+       "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+       "page": "P1",
+       "quote": "self-hosted uptime monitoring tool with status pages"
+      }
+     ],
+     "lacks": [
+      {
+       "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+       "page": "",
+       "quote": ""
+      }
+     ],
+     "price": {
+      "text": "직접 설치하면 무료입니다.",
+      "page": "P1",
+      "quote": "이 문장은 페이지에 없습니다"
+     },
+     "license": {
+      "text": "MIT 라이선스입니다.",
+      "page": "P1",
+      "quote": "License: MIT License."
+     },
+     "maintenance": {
+      "text": "2026년 12월 1일에 2.5.13이 나왔습니다.",
+      "page": "P1",
+      "quote": "Latest release 2.5.13 was published on December 1, 2026"
+     }
+    },
+    {
+     "name": "Saas",
+     "url": "https://saas.example/pricing",
+     "kind": "서비스",
+     "fit": "partial",
+     "meets": [
+      {
+       "text": "무료로 50개까지 감시합니다.",
+       "page": "P2",
+       "quote": "Free plan includes 50 monitors"
+      }
+     ],
+     "lacks": [
+      {
+       "text": "전화 알림은 유료에서만 됩니다.",
+       "page": "P2",
+       "quote": "Phone alerts are available on paid plans only"
+      }
+     ],
+     "price": {
+      "text": "유료는 월 7달러부터입니다.",
+      "page": "P2",
+      "quote": "Paid plans start at $7 per month"
+     },
+     "license": {
+      "text": "자체 이용약관을 따릅니다.",
+      "page": "P2",
+      "quote": "All plans are subject to our terms of service"
+     },
+     "maintenance": {
+      "text": "확인하지 못함",
+      "page": "",
+      "quote": ""
+     }
+    }
+   ],
+   "no_fit": "",
+   "build_items": [
+    {
+     "what": "전체 구현과 시험",
+     "low": 300000,
+     "high": 800000
+    }
+   ],
+   "adopt_target": "Kuma",
+   "adopt_items": [
+    {
+     "what": "설정과 연결",
+     "category": "연결",
+     "low": 40000,
+     "high": 120000
+    },
+    {
+     "what": "화면 맞춤 수정",
+     "category": "수정",
+     "low": 5000,
+     "high": 10000
+    }
+   ],
+   "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+   "verdict": "use_as_is",
+   "verdict_reason": "대체가 훨씬 적게 듭니다.",
+   "summary": {
+    "goal": "내 웹사이트가 멈추면 알려주는 기능",
+    "use": [
+     "Kuma (https://github.com/example/kuma, MIT)"
+    ],
+    "apply": [
+     "1. 서버에 설치한다",
+     "2. 감시할 주소를 등록한다"
+    ],
+    "build_new": [
+     "문자 알림 연결"
+    ],
+    "cautions": [
+     "서버를 따로 켜 둬야 한다"
+    ]
+   }
+  }
+ },
+ "pages": {
+  "P1": {
+   "url": "https://github.com/example/kuma",
+   "title": "example/kuma",
+   "ok": true,
+   "reason": ""
+  },
+  "P2": {
+   "url": "https://saas.example/pricing",
+   "title": "Saas pricing",
+   "ok": true,
+   "reason": ""
+  },
+  "P3": {
+   "url": "https://nowhere.example/",
+   "title": "",
+   "ok": false,
+   "reason": "존재하지 않는 페이지 (404)"
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-22T14:04:52+09:00",
+   "text": "의도를 파악했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:52+09:00",
+   "text": "대체 후보를 검색했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:52+09:00",
+   "text": "공식 페이지 2개를 직접 열었습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:52+09:00",
+   "text": "후보를 비교하고 판단했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:52+09:00",
+   "text": "조사를 마쳤습니다."
+  }
+ ]
+}

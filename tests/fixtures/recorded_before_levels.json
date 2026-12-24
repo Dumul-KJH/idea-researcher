@@ -1,0 +1,767 @@
+{
+ "intent_clear": {
+  "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+  "find": [
+   "안부 확인 전화 서비스",
+   "고령자 돌봄 앱"
+  ],
+  "exclude": [
+   "병원 예약 서비스"
+  ],
+  "questions": []
+ },
+ "intent_vague": {
+  "purpose": "무언가를 관리하는 앱을 만든다.",
+  "find": [
+   "관리 앱"
+  ],
+  "exclude": [],
+  "questions": [
+   {
+    "question": "무엇을 관리하려는 건가요?",
+    "options": [
+     "일정",
+     "재고",
+     "건강"
+    ]
+   },
+   {
+    "question": "누가 쓰나요?",
+    "options": [
+     "나 혼자",
+     "가게 직원"
+    ]
+   }
+  ]
+ },
+ "intent_answered": {
+  "purpose": "가게 직원이 재고를 함께 관리한다.",
+  "find": [
+   "재고 관리 앱"
+  ],
+  "exclude": [
+   "개인 일정 관리"
+  ],
+  "questions": []
+ },
+ "s_search": {
+  "candidates": [
+   {
+    "name": "Kuma",
+    "what": "설치형 감시 도구",
+    "urls": [
+     "https://github.com/example/kuma"
+    ]
+   },
+   {
+    "name": "Saas",
+    "what": "감시 서비스",
+    "urls": [
+     "https://saas.example/pricing",
+     "https://nowhere.example/"
+    ]
+   }
+  ],
+  "note": "대표 후보가 뚜렷합니다."
+ },
+ "s_judge": {
+  "candidates": [
+   {
+    "name": "Kuma",
+    "url": "https://github.com/example/kuma",
+    "kind": "오픈소스",
+    "fit": "high",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "price": {
+     "text": "직접 설치하면 무료입니다.",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    },
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔습니다.",
+     "page": "P1",
+     "quote": "Latest release 2.5.13 was published on December 1, 2026"
+    }
+   },
+   {
+    "name": "Saas",
+    "url": "https://saas.example/pricing",
+    "kind": "서비스",
+    "fit": "partial",
+    "meets": [
+     {
+      "text": "무료로 50개까지 감시합니다.",
+      "page": "P2",
+      "quote": "Free plan includes 50 monitors"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "전화 알림은 유료에서만 됩니다.",
+      "page": "P2",
+      "quote": "Phone alerts are available on paid plans only"
+     }
+    ],
+    "price": {
+     "text": "유료는 월 7달러부터입니다.",
+     "page": "P2",
+     "quote": "Paid plans start at $7 per month"
+    },
+    "license": {
+     "text": "자체 이용약관을 따릅니다.",
+     "page": "P2",
+     "quote": "All plans are subject to our terms of service"
+    },
+    "maintenance": {
+     "text": "확인하지 못함",
+     "page": "",
+     "quote": ""
+    }
+   }
+  ],
+  "no_fit": "",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 300000,
+    "high": 800000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 40000,
+    "high": 120000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "use_as_is",
+  "verdict_reason": "대체가 훨씬 적게 듭니다.",
+  "summary": {
+   "goal": "내 웹사이트가 멈추면 알려주는 기능",
+   "use": [
+    "Kuma (https://github.com/example/kuma, MIT)"
+   ],
+   "apply": [
+    "1. 서버에 설치한다",
+    "2. 감시할 주소를 등록한다"
+   ],
+   "build_new": [
+    "문자 알림 연결"
+   ],
+   "cautions": [
+    "서버를 따로 켜 둬야 한다"
+   ]
+  },
+  "build_items_x": [
+   {
+    "what": "연결",
+    "category": "연결",
+    "low": 900000,
+    "high": 990000
+   }
+  ]
+ },
+ "s_judge_tiny": {
+  "candidates": [
+   {
+    "name": "Kuma",
+    "url": "https://github.com/example/kuma",
+    "kind": "오픈소스",
+    "fit": "low",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "price": {
+     "text": "직접 설치하면 무료입니다.",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    },
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔습니다.",
+     "page": "P1",
+     "quote": "Latest release 2.5.13 was published on December 1, 2026"
+    }
+   }
+  ],
+  "no_fit": "기능이 작아 어느 것도 붙일 가치가 없습니다.",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 5000,
+    "high": 15000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 20000,
+    "high": 50000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "build",
+  "verdict_reason": "직접 만드는 편이 쌉니다.",
+  "summary": {
+   "goal": "특수한 기능",
+   "use": [],
+   "apply": [
+    "작은 모듈로 직접 만든다"
+   ],
+   "build_new": [
+    "전체"
+   ],
+   "cautions": [
+    "시험 자료가 필요하다"
+   ]
+  }
+ },
+ "s_judge_none": {
+  "candidates": [
+   {
+    "name": "Kuma",
+    "url": "https://github.com/example/kuma",
+    "kind": "오픈소스",
+    "fit": "low",
+    "meets": [
+     {
+      "text": "알림 서비스 90개 이상과 상태 페이지를 제공합니다.",
+      "page": "P1",
+      "quote": "self-hosted uptime monitoring tool with status pages"
+     }
+    ],
+    "lacks": [
+     {
+      "text": "한국어 문자 알림은 따로 붙여야 할 것으로 보입니다.",
+      "page": "",
+      "quote": ""
+     }
+    ],
+    "price": {
+     "text": "직접 설치하면 무료입니다.",
+     "page": "P1",
+     "quote": "이 문장은 페이지에 없습니다"
+    },
+    "license": {
+     "text": "MIT 라이선스입니다.",
+     "page": "P1",
+     "quote": "License: MIT License."
+    },
+    "maintenance": {
+     "text": "2026년 12월 1일에 2.5.13이 나왔습니다.",
+     "page": "P1",
+     "quote": "Latest release 2.5.13 was published on December 1, 2026"
+    }
+   }
+  ],
+  "no_fit": "목적이 같은 것을 찾지 못했습니다.",
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 100000,
+    "high": 300000
+   }
+  ],
+  "adopt_target": "Kuma를 고쳐 쓰기",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 200000,
+    "high": 500000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "build",
+  "verdict_reason": "맞는 후보가 없습니다.",
+  "summary": {
+   "goal": "특수한 기능",
+   "use": [],
+   "apply": [
+    "작은 모듈로 직접 만든다"
+   ],
+   "build_new": [
+    "전체"
+   ],
+   "cautions": [
+    "시험 자료가 필요하다"
+   ]
+  }
+ },
+ "s_fix": {
+  "build_items": [
+   {
+    "what": "전체 구현과 시험",
+    "low": 300000,
+    "high": 800000
+   }
+  ],
+  "adopt_target": "Kuma",
+  "adopt_items": [
+   {
+    "what": "설정과 연결",
+    "category": "연결",
+    "low": 40000,
+    "high": 120000
+   },
+   {
+    "what": "화면 맞춤 수정",
+    "category": "수정",
+    "low": 5000,
+    "high": 10000
+   }
+  ],
+  "estimate_basis": "비슷한 크기의 기능을 기준으로 어림했습니다.",
+  "verdict": "use_as_is",
+  "verdict_reason": "대체가 적게 듭니다.",
+  "summary": {
+   "goal": "내 웹사이트가 멈추면 알려주는 기능",
+   "use": [
+    "Kuma (https://github.com/example/kuma, MIT)"
+   ],
+   "apply": [
+    "1. 서버에 설치한다",
+    "2. 감시할 주소를 등록한다"
+   ],
+   "build_new": [
+    "문자 알림 연결"
+   ],
+   "cautions": [
+    "서버를 따로 켜 둬야 한다"
+   ]
+  }
+ },
+ "plan": {
+  "directions": [
+   {
+    "title": "국내 서비스",
+    "goal": "한국의 경쟁자",
+    "queries": [
+     "안부 확인",
+     "elder check in"
+    ]
+   },
+   {
+    "title": "해외 서비스",
+    "goal": "영어권 경쟁자",
+    "queries": [
+     "안부 확인",
+     "elder check in"
+    ]
+   },
+   {
+    "title": "실패 사례",
+    "goal": "중단된 시도",
+    "queries": [
+     "안부 확인",
+     "elder check in"
+    ]
+   },
+   {
+    "title": "규제",
+    "goal": "개인정보 규제",
+    "queries": [
+     "안부 확인",
+     "elder check in"
+    ]
+   }
+  ]
+ },
+ "search": {
+  "국내 서비스": {
+   "hits": [
+    {
+     "url": "https://alpha.example/",
+     "name": "알파 돌봄",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://paid.example/",
+     "name": "유료 보고서",
+     "why": "시장 규모"
+    }
+   ],
+   "blocked": [
+    "시장 조사 유료 보고서"
+   ]
+  },
+  "해외 서비스": {
+   "hits": [
+    {
+     "url": "https://beta.example/",
+     "name": "Beta Check",
+     "why": "경쟁자"
+    },
+    {
+     "url": "https://alpha.example/?utm_source=x",
+     "name": "알파 돌봄",
+     "why": "중복"
+    }
+   ],
+   "blocked": []
+  },
+  "실패 사례": {
+   "hits": [
+    {
+     "url": "https://gamma.example/",
+     "name": "Gamma",
+     "why": "중단"
+    }
+   ],
+   "blocked": []
+  },
+  "규제": {
+   "hits": [
+    {
+     "url": "https://law.example/",
+     "name": "개인정보 안내",
+     "why": "민감정보"
+    }
+   ],
+   "blocked": []
+  },
+  "오픈소스": {
+   "hits": [
+    {
+     "url": "https://delta.example/",
+     "name": "Delta Voice",
+     "why": "오픈소스"
+    }
+   ],
+   "blocked": []
+  },
+  "마지막 확인": {
+   "hits": [],
+   "blocked": []
+  }
+ },
+ "extract": {
+  "https://alpha.example/": {
+   "items": [
+    {
+     "name": "알파 돌봄",
+     "kind": "서비스",
+     "what": "안부 전화 서비스",
+     "url": "https://alpha.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 어르신의 안부를 매일 확인합니다.",
+       "page": "PAGE",
+       "quote": "혼자 사는 어르신의 안부를 매일 전화로 확인합니다"
+      }
+     ],
+     "diff": [
+      {
+       "text": "서울과 경기에서만 됩니다.",
+       "page": "PAGE",
+       "quote": "서비스 지역은 서울과 경기입니다"
+      }
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 9,900원부터입니다.",
+     "page": "PAGE",
+     "quote": "월 9,900원부터 시작합니다"
+    },
+    {
+     "topic": "demand",
+     "text": "지어낸 사실입니다.",
+     "page": "PAGE",
+     "quote": "이 문장은 원문에 없습니다 정말로"
+    }
+   ]
+  },
+  "https://beta.example/": {
+   "items": [
+    {
+     "name": "Beta Check",
+     "kind": "서비스",
+     "what": "아침 안부 전화",
+     "url": "https://beta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "받지 않으면 가족에게 알립니다.",
+       "page": "PAGE",
+       "quote": "alerts family members when nobody answers"
+      }
+     ],
+     "diff": [
+      {
+       "text": "미국과 캐나다에서만 됩니다.",
+       "page": "PAGE",
+       "quote": "available in the United States and Canada only"
+      }
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "topic": "pricing",
+     "text": "월 14.99달러부터입니다.",
+     "page": "PAGE",
+     "quote": "Plans start at $14.99 per month"
+    }
+   ]
+  },
+  "https://gamma.example/": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "failure",
+     "text": "Gamma는 2024년 5월 문을 닫았습니다.",
+     "page": "PAGE",
+     "quote": "Gamma Companion shut down in May 2024"
+    }
+   ]
+  },
+  "https://law.example/": {
+   "items": [],
+   "facts": [
+    {
+     "topic": "regulation",
+     "text": "건강 정보는 별도 동의가 필요합니다.",
+     "page": "PAGE",
+     "quote": "민감정보에 해당하여 정보주체의 별도 동의를 받아야"
+    }
+   ]
+  },
+  "https://delta.example/": {
+   "items": [
+    {
+     "name": "Delta Voice",
+     "kind": "오픈소스",
+     "what": "안부 음성 비서",
+     "url": "https://delta.example/",
+     "status": "active",
+     "relevance": "core",
+     "match": [
+      {
+       "text": "혼자 사는 노인의 안부를 확인합니다.",
+       "page": "PAGE",
+       "quote": "checks in on seniors living alone"
+      }
+     ],
+     "diff": [
+      {
+       "text": "직접 설치해야 합니다.",
+       "page": "",
+       "quote": ""
+      }
+     ]
+    }
+   ],
+   "facts": []
+  }
+ },
+ "core_names": [
+  "알파 돌봄",
+  "Beta Check",
+  "Delta Voice"
+ ],
+ "review": [
+  {
+   "next_directions": [
+    {
+     "title": "오픈소스",
+     "goal": "공개된 프로그램",
+     "queries": [
+      "open source elder"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  },
+  {
+   "next_directions": [
+    {
+     "title": "마지막 확인",
+     "goal": "빠진 것",
+     "queries": [
+      "안부 로봇"
+     ]
+    }
+   ],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  },
+  {
+   "next_directions": [],
+   "not_covered": [
+    "통신사 내부 자료"
+   ]
+  }
+ ],
+ "report": {
+  "headline": "같은 목적의 서비스가 이미 있지만 전국을 다루는 것은 찾지 못했습니다.",
+  "exists": [
+   {
+    "text": "알파 돌봄이 매일 안부 전화를 합니다.",
+    "kind": "fact",
+    "refs": [
+     "F1"
+    ]
+   }
+  ],
+  "missing": [
+   {
+    "text": "전국 서비스는 이번 조사에서 찾지 못했습니다.",
+    "kind": "guess",
+    "refs": []
+   }
+  ],
+  "sections": {
+   "competitors": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "[과장] 알파 돌봄은 전국 1위입니다.",
+      "kind": "fact",
+      "refs": [
+       "F1"
+      ]
+     },
+     {
+      "text": "[거짓] 알파 돌봄은 무료입니다.",
+      "kind": "fact",
+      "refs": [
+       "F1"
+      ]
+     }
+    ]
+   },
+   "demand": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "없는 근거를 댄 주장입니다.",
+      "kind": "fact",
+      "refs": [
+       "F999"
+      ]
+     }
+    ]
+   },
+   "pricing": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "월 9,900원부터입니다 [F3].",
+      "kind": "fact",
+      "refs": [
+       "F3"
+      ]
+     }
+    ]
+   },
+   "failures": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "수익을 못 내면 중단될 수 있습니다.",
+      "kind": "guess",
+      "refs": [
+       "F3"
+      ]
+     }
+    ]
+   },
+   "regulation": {
+    "applies": false,
+    "skip_reason": "시험용 생략 이유입니다.",
+    "claims": []
+   },
+   "gaps": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "지방이 비어 있는 것으로 보입니다.",
+      "kind": "guess",
+      "refs": []
+     }
+    ]
+   },
+   "next_checks": {
+    "applies": true,
+    "skip_reason": "",
+    "claims": [
+     {
+      "text": "보호자 10명에게 낼 금액을 묻습니다.",
+      "kind": "action",
+      "refs": []
+     }
+    ]
+   }
+  }
+ }
+}

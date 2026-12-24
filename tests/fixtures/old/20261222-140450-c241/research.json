@@ -1,0 +1,114 @@
+{
+ "id": "20261222-140450-c241",
+ "idea": "[구버전] 웹사이트 감시 기능 (중단)",
+ "mode": "shallow",
+ "budget": 8000000,
+ "created": "2026-12-22T14:04:50+09:00",
+ "updated": "2026-12-22T14:04:50+09:00",
+ "status": "stopped",
+ "phase": "research",
+ "stop": {
+  "reason": "limit",
+  "message": "Claude Code 구독의 사용 한도에 닿았습니다.",
+  "resets_at": 1900000000,
+  "at": "2026-12-22T14:04:50+09:00"
+ },
+ "intent": {
+  "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+  "find": [
+   "안부 확인 전화 서비스",
+   "고령자 돌봄 앱"
+  ],
+  "exclude": [
+   "병원 예약 서비스"
+  ]
+ },
+ "questions": [],
+ "answers": [],
+ "usage": {
+  "input": 10010,
+  "output": 5010,
+  "cache_write": 3000,
+  "cache_read": 20000
+ },
+ "calls": 3,
+ "steps": {
+  "intent": {
+   "purpose": "혼자 사는 부모님의 안부를 자동으로 확인해 가족의 걱정을 던다.",
+   "find": [
+    "안부 확인 전화 서비스",
+    "고령자 돌봄 앱"
+   ],
+   "exclude": [
+    "병원 예약 서비스"
+   ],
+   "questions": []
+  },
+  "s_search": {
+   "candidates": [
+    {
+     "name": "Kuma",
+     "what": "설치형 감시 도구",
+     "urls": [
+      "https://github.com/example/kuma"
+     ]
+    },
+    {
+     "name": "Saas",
+     "what": "감시 서비스",
+     "urls": [
+      "https://saas.example/pricing",
+      "https://nowhere.example/"
+     ]
+    }
+   ],
+   "note": "대표 후보가 뚜렷합니다.",
+   "queries": [
+    "대역 검색어"
+   ]
+  },
+  "s_open": [
+   "P1",
+   "P2",
+   "P3"
+  ]
+ },
+ "pages": {
+  "P1": {
+   "url": "https://github.com/example/kuma",
+   "title": "example/kuma",
+   "ok": true,
+   "reason": ""
+  },
+  "P2": {
+   "url": "https://saas.example/pricing",
+   "title": "Saas pricing",
+   "ok": true,
+   "reason": ""
+  },
+  "P3": {
+   "url": "https://nowhere.example/",
+   "title": "",
+   "ok": false,
+   "reason": "존재하지 않는 페이지 (404)"
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-22T14:04:50+09:00",
+   "text": "의도를 파악했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:50+09:00",
+   "text": "대체 후보를 검색했습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:50+09:00",
+   "text": "공식 페이지 2개를 직접 열었습니다."
+  },
+  {
+   "at": "2026-12-22T14:04:50+09:00",
+   "text": "멈춤: Claude Code 구독의 사용 한도에 닿았습니다."
+  }
+ ]
+}
